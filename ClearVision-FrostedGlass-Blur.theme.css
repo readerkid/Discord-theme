@@ -1,10 +1,17 @@
 /**
  * @name ClearVision FrostedGlass Blur
  * @author ClearVision Team, customized for Kazratilar
- * @version 1.9.9
+ * @version 1.9.10
  * @description ClearVision V7 with frosted glass backgrounds and adjustable blur behind overlays.
  * @source https://github.com/ClearVision/ClearVision-v7
  *
+ * 1.9.10 — Server preview by shape instead of by name. The sidebar hover card is
+ *          not pointer-targetable (hovering it during element-pick only ever
+ *          selects what is behind it), so it was also invisible to name matching.
+ *          Added a third, hash-proof form: a `container` with a banner as a direct
+ *          child that also holds a members block. That is the hover card's shape;
+ *          it cannot match the profile popout, which has no members block, so the
+ *          profile keeps its own rules.
  * 1.9.9 — The sidebar hover card is the server preview meant all along (1.9.8 hit
  *         the server-tag card instead). It is not role="menu" and none of its
  *         names contain "popout", so no veil and no imagery blur reached it. Now
@@ -961,7 +968,9 @@
    deliberately left alone so a build that paints the splash on the container
    instead of a child cannot lose it. */
 #app-mount [class*="container_dca174"],
-#app-mount [class*="container" i]:has(> [class*="banner" i]):has([class*="serverTag" i]) {
+#app-mount [class*="container_dca174"],
+#app-mount [class*="container" i]:has(> [class*="banner" i]):has([class*="serverTag" i]),
+#app-mount [class*="container" i]:has(> [class*="banner" i]):has([class*="members" i]) {
   background-color: var(--cv-panel) !important;
   border-width: 0 !important;
   outline: 0 !important;
@@ -1000,6 +1009,7 @@
 #app-mount :is(
   [class*="container_dca174"],
   [class*="container" i]:has(> [class*="banner" i]):has([class*="serverTag" i]),
+  [class*="container" i]:has(> [class*="banner" i]):has([class*="members" i]),
   [class*="guildPopout" i],
   [class*="guildHover" i],
   [id^="guild-popout"],
