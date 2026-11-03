@@ -1,10 +1,17 @@
 /**
  * @name ClearVision FrostedGlass Blur
  * @author ClearVision Team, customized for Kazratilar
- * @version 1.9.8
+ * @version 1.9.9
  * @description ClearVision V7 with frosted glass backgrounds and adjustable blur behind overlays.
  * @source https://github.com/ClearVision/ClearVision-v7
  *
+ * 1.9.9 — The sidebar hover card is the server preview meant all along (1.9.8 hit
+ *         the server-tag card instead). It is not role="menu" and none of its
+ *         names contain "popout", so no veil and no imagery blur reached it. Now
+ *         matched as a hover card - *guildPopout* / *guildHover* / #guild-popout -
+ *         veiled with the same panel, and its banner/splash blurred like the rest.
+ *         A tooltip host is included because this build may render the card with
+ *         role="tooltip"; that costs nothing, tooltips have no banner children.
  * 1.9.8 — Server previews blurred. 1.9.6 frosted only the preview card's own
  *         surface; the splash/cover image stayed sharp inside it, which read as a
  *         crisp photo in a glass card. The preview imagery itself is now blurred
@@ -968,10 +975,11 @@
    painting a background-image, so the card was glass with a perfectly sharp
    photo inside it. This blurs the preview imagery itself.
 
-   Hosts (the same two the card rule uses, plus the guild hover popout):
+   Hosts (the same two the card rule uses, plus the sidebar hover card):
      • container_dca174 - the literal class from the DOM
      • container > banner + serverTag - hash-proof structural fallback
-     • *guildPopout* / #guild-popout* - hovering a server in the sidebar
+     • *guildPopout* / *guildHover* / #guild-popout* / role=tooltip - the card
+       that opens when you hover a server in the guild rail
 
    Why `filter` and not the ::after frost layer used elsewhere: backdrop-filter
    blurs what is BEHIND an element. Here the image IS the element, so there is
@@ -993,12 +1001,37 @@
   [class*="container_dca174"],
   [class*="container" i]:has(> [class*="banner" i]):has([class*="serverTag" i]),
   [class*="guildPopout" i],
-  [id^="guild-popout"]
+  [class*="guildHover" i],
+  [id^="guild-popout"],
+  [role="tooltip"]
 ) :is([class*="banner" i], [class*="splash" i]) {
   -webkit-filter: blur(6px) !important;
   filter: blur(6px) !important;
   -webkit-clip-path: inset(0) !important;
   clip-path: inset(0) !important;
+}
+
+/* === SIDEBAR SERVER HOVER CARD: the surface ===
+   Hovering a server icon in the guild rail opens a card with the banner, the
+   icon, the name, member counts and Join/More. That is the server preview; the
+   1.9.6/1.9.8 work frosted a different card (the server *tag* card).
+
+   Nothing reached this one: it is not role="menu", so the menu rules skip it, and
+   it carries no "popout" in any class or id, so the `[class*="popout" i]` veil and
+   frost layer never matched either. Its own panel then painted opaque, so even
+   where a blur existed there was nothing to see through.
+
+   Matched by three independent names plus an id prefix, so one hash rotation or
+   one rename cannot unhook it. Element-level veil, same material as menus and
+   pickers - safe here because a hover card nests no submenus (the reason popups
+   use the ::after layer instead does not apply). */
+#app-mount :is([class*="guildPopout" i], [class*="guildHover" i], [id^="guild-popout"]) {
+  background-color: var(--cv-panel) !important;
+  border-width: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: blur(3px) !important;
+  backdrop-filter: blur(3px) !important;
 }
 
 [class*="tooltip_"]::after {
