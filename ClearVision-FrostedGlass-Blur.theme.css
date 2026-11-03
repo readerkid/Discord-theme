@@ -1,10 +1,17 @@
 /**
  * @name ClearVision FrostedGlass Blur
  * @author ClearVision Team, customized for Kazratilar
- * @version 1.9.7
+ * @version 1.9.8
  * @description ClearVision V7 with frosted glass backgrounds and adjustable blur behind overlays.
  * @source https://github.com/ClearVision/ClearVision-v7
  *
+ * 1.9.8 — Server previews blurred. 1.9.6 frosted only the preview card's own
+ *         surface; the splash/cover image stayed sharp inside it, which read as a
+ *         crisp photo in a glass card. The preview imagery itself is now blurred
+ *         in place (filter, clipped to its own box so nothing bleeds past the
+ *         card), for both the server tag card and the guild hover popout. Text,
+ *         the icon and the tag chip stay sharp: the theme blurs backdrops, it
+ *         does not blur content.
  * 1.9.7 — User previews (profile popout and full profile modal) frosted. Two
  *         causes: the popup reset that clears element-level backdrop-filter lists
  *         `[class*="popout" i]`, and "user-profile-popout" contains "popout", so
@@ -954,6 +961,44 @@
   box-shadow: none !important;
   -webkit-backdrop-filter: blur(3px) !important;
   backdrop-filter: blur(3px) !important;
+}
+
+/* === SERVER PREVIEW IMAGERY =================================================
+   The card above is only the SURFACE. Its splash/cover image is a child element
+   painting a background-image, so the card was glass with a perfectly sharp
+   photo inside it. This blurs the preview imagery itself.
+
+   Hosts (the same two the card rule uses, plus the guild hover popout):
+     • container_dca174 - the literal class from the DOM
+     • container > banner + serverTag - hash-proof structural fallback
+     • *guildPopout* / #guild-popout* - hovering a server in the sidebar
+
+   Why `filter` and not the ::after frost layer used elsewhere: backdrop-filter
+   blurs what is BEHIND an element. Here the image IS the element, so there is
+   nothing behind it to sample - only a filter can soften it.
+
+   `clip-path: inset(0)` is load-bearing, not decoration: a blur paints outside
+   its element's box, which would smear a few pixels past the card edge. The clip
+   runs after the filter, so the soft image stays inside its own box without
+   needing a transform or an overflow rule on the card (an overflow rule risks
+   clipping the icon that overhangs the banner).
+
+   Only *banner*/*splash* children are touched. The icon, the title and the tag
+   chip stay sharp on purpose - this theme blurs backdrops, not content - and a
+   blurred 64px icon just reads as a bug.
+
+   6px is a fixed literal on purpose: radius is tuned for a small card, and it is
+   independent of --cv-blur (3px), which is the app-wide panel blur. */
+#app-mount :is(
+  [class*="container_dca174"],
+  [class*="container" i]:has(> [class*="banner" i]):has([class*="serverTag" i]),
+  [class*="guildPopout" i],
+  [id^="guild-popout"]
+) :is([class*="banner" i], [class*="splash" i]) {
+  -webkit-filter: blur(6px) !important;
+  filter: blur(6px) !important;
+  -webkit-clip-path: inset(0) !important;
+  clip-path: inset(0) !important;
 }
 
 [class*="tooltip_"]::after {
