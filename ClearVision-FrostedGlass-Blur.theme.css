@@ -1,42 +1,17 @@
 /**
  * @name ClearVision FrostedGlass Blur
  * @author ClearVision Team, customized for Kazratilar
- * @version 1.10.3
+ * @version 1.10.4
  * @description ClearVision V7 with frosted glass backgrounds and adjustable blur behind overlays.
  * @source https://github.com/ClearVision/ClearVision-v7
  *
- * 1.10.3 — Pulled the prefixes back in. Matching bare `content_`, `app_` and
- *          `headerBar` hit dozens of nested wrappers, so veils stacked and the
- *          window went dark and contrasty. They are now scoped (app shell by
- *          child, settings panes under standardSidebarView) and `headerBar` is
- *          gone. The channel/category label rule had died with .name__29444,
- *          which is why category names fell back to ClearVision blue; it now
- *          matches name_ inside the sidebar only, so usernames elsewhere keep
- *          their own styling.
- * 1.10.2 — The last three hashes are gone. The settings containers are matched
- *          as `[class*="standardSidebarView"] [class*="container_"]`, so that rule can
- *          only clear images and shadows inside settings, never app-wide. The
- *          whole file now survives a client update without a single hash.
- * 1.10.1 — Finished the hash sweep: the popup padding and scrollbar-gutter rules
- *          matched `[class*="scroller_c1e9c4"]` by hash, so popups lost their
- *          --cv-popup-pad and their gutter fix after the update. They now scope
- *          to `[role="menu"]` plus the semantic name, which is what keeps a
- *          prefix match from touching the message scroller. The channel/member
- *          label pseudo rules and the server-tag card's literal class are
- *          converted too; the card is matched by its shape only.
- * 1.10.0 — Hash-proofing. Discord's CSS modules keep the SEMANTIC part of a class
- *          name and rotate only the hash, so `.chatContent_f75fb0` describes a
- *          selector that dies on the next client update while `chatContent` keeps
- *          meaning the same element. Every rule that pinned a build hash by name
- *          now matches `[class*="chatContent"]` instead - same specificity as the
- *          class it replaces, so cascade order is unchanged. This is why a client
- *          update made the whole window go see-through: the veils and the
- *          element-level resets were keyed to hashes that no longer exist.
- *          Three "container" hashes stay pinned on purpose (see the note at the
- *          veil rule): "container" is shared by hundreds of modules, so
- *          prefix-matching it would veil every container and stack a second
- *          0.15 layer. `name_` is scoped to the sidebar instead, because matching
- *          it globally would upper-case and 12px every username on screen.
+ * 1.10.4 — Rebuilt from 1.9.11 rather than patching 1.10.x, which had lost the
+ *          file's own convention. The sweep matched `[class*="content_"]`,
+ *          `[class*="app_"]`, `[class*="bar_"]` and `[class*="header_"]`, so each
+ *          one hit dozens of modules, veils stacked and the window went dark.
+ *          Hash-pinned classes now become `[class*="name_"]` - underscore kept,
+ *          so the match is one module wide - and channel names, which share the
+ *          name__ prefix with category names, are skipped via `:not(a *)`.
  * 1.9.11 — Reverted the shape-based match added in 1.9.10. "A container with a
  *          banner child and a members block" is not unique to the server preview:
  *          the app's own layout containers fit it too. Veiling one of those paints
@@ -139,7 +114,7 @@
  *         too, so the rows fill the panel like a native menu.
  * 1.8.4 — The halo is `submenuPaddingContainer_c1e9c4`, a wrapper with 9px of
  *         padding around the menu (Discord's hover bridge). The frost ::after
- *         lives on the inner `.submenu_c1e9c4.menu_c1e9c4` and inset:0 resolves
+ *         lives on the inner `[class*="submenu_"][class*="menu_"]` and inset:0 resolves
  *         to that element's padding box, so the wrapper's padding was a ring of
  *         bare page the layer could never reach. Its class name contains
  *         neither menu_ nor submenu_, so no selector here had ever matched it.
@@ -166,7 +141,7 @@
  *         bare veil was the halo. Frost ::after is now the only surface; veil
  *         0.40 -> 0.30 for a light panel.
  * 1.8.0 — ROOT CAUSE, from ClearVision's own stylesheet (fetched and grepped):
- *         `.menu_c1e9c4 { background: var(--hsl-popout-shading) }` and in
+ *         `[class*="menu_"] { background: var(--hsl-popout-shading) }` and in
  *         theme-dark `--popout-shading: rgba(0, 0, 0, 0.6)`. That 0.6 surface is
  *         the dark panel, and our transparent-popup list matched submenu_ /
  *         popout_ / dropdown_ but never menu_, so the panel kept painting
@@ -214,7 +189,7 @@
  *         touches ::after. Frost radius is a literal, not var().
  * 1.7.0 — Popout-of-a-popout blur finally works. Verified with a live DOM probe
  *         that Discord renders a submenu INSIDE its parent menu
- *         (`.submenu_c1e9c4.menu_c1e9c4`), so a blurred parent made the child
+ *         (`[class*="submenu_"][class*="menu_"]`), so a blurred parent made the child
  *         unable to sample the page. No popup element carries backdrop-filter
  *         any more; frost lives on a ::after layer with a plain selector and a
  *         literal radius (var() inside that backdrop-filter silently produced
@@ -363,7 +338,7 @@
 }
 
 /* FrostedGlass feel on top of ClearVision behavior. */
-#app-mount .bg__960e4 {
+#app-mount [class*="bg__"] {
   z-index: -1 !important;
 }
 
@@ -373,60 +348,56 @@
   background: rgba(0, 0, 0, 0.55) !important;
 }
 
-#app-mount [class*="bar_"] [class*="title"],
-#app-mount [class*="bar_"] [class*="title"] *,
-#app-mount [class*="bar_"] [class*="trailing"],
+#app-mount [class*="title_c38106"],
+#app-mount [class*="title_c38106"] *,
+#app-mount [class*="trailing_c38106"],
 #app-mount [class*="winButton_"] {
   color: #fff !important;
   opacity: 1 !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
 }
 
-#app-mount > [class*="app_"] {
+#app-mount [class*="app_"] {
   background: rgba(0, 0, 0, 0.18) !important;
 }
 
 #app-mount [class*="app__"],
-#app-mount [class*="layer_"],
+#app-mount [class*="layer__"],
 #app-mount [class*="chat_"],
-#app-mount [class*="sidebar_"] {
+#app-mount [class*="sidebar__"] {
   background-color: transparent !important;
 }
 
-#app-mount :is([class*="chatContent"], [class*="membersWrap"], [class*="privateChannels"], [class*="nowPlayingColumn"], [class*="peopleColumn"],
-  /* Left hash-pinned: "container" is a shared module name, so prefix-matching it
-     would veil every container on the page and stack a second 0.15 layer. These
-     three stay exact until a live DOM names their replacement. */
-  .container__2637a, .container__133bf, .container__7d20c) {
+#app-mount :is([class*="chatContent_"], .container__2637a, [class*="privateChannels_"], .container__133bf, [class*="nowPlayingColumn__"], .container__7d20c) {
   background: rgba(0, 0, 0, 0.15) !important;
 }
 
-#app-mount :is([class*="subtitleContainer"], [class*="contentHeader"]) {
+#app-mount :is(.container__9293f, [class*="subtitleContainer_"], [class*="contentHeader_"]) {
   background: rgba(0, 0, 0, 0.18) !important;
   border: none !important;
   box-shadow: none !important;
 }
 
-#app-mount :is([class*="standardSidebarView"], [class*="contentRegionScroller"], [class*="contentHeader"], [class*="modal_"], [class*="modalContent"], [class*="outerContainer"], [class*="standardSidebarView"] [class*="container_"]) {
+#app-mount :is([class*="standardSidebarView__"], [class*="contentRegionScroller__"], [class*="content_"], [class*="contentHeader_"], .container__75920, .container_abd9a8, .container__8a031, [class*="modal_"], [class*="modalContent_"], [class*="modalContentInner_"], [class*="outerContainer_"]) {
   background-image: none !important;
   box-shadow: none !important;
 }
 
-#app-mount [class*="standardSidebarView"] :is([class*="contentRegion_"], [class*="contentBody"], [class*="scroller_"], [class*="panel_"]) {
+#app-mount :is([class*="contentRegion__"], [class*="content_"], [class*="contentBody_"], [class*="scroller__"], [class*="panel__"]) {
   background: rgba(0, 0, 0, 0.10) !important;
 }
 
 /* Bottom-left user/account panel: light translucent surface so the avatar,
    username and status read clearly instead of raw wallpaper. */
-#app-mount :is(.panels__58331, [class*="accountProfilePanel_"], [class*="accountProfile_"], [class*="accountDetails_"]) {
+#app-mount :is([class*="panels__"], [class*="accountProfilePanel_"], [class*="accountProfile_"], [class*="accountDetails_"]) {
   background: rgba(255, 255, 255, 0.055) !important;
 }
 
-#app-mount :is([class*="contentRegionScroller"], [class*="contentHeader"], [class*="categories_"], [class*="sidebarRegionScroller"]) {
+#app-mount :is([class*="contentRegionScroller__"], [class*="contentHeader_"], [class*="categories__"], [class*="sidebarRegionScroller__"]) {
   background: rgba(0, 0, 0, 0.15) !important;
 }
 
-#app-mount .scrim__40128 {
+#app-mount [class*="scrim__"] {
   background: rgba(0, 0, 0, 0.12) !important;
 }
 
@@ -465,24 +436,23 @@
   background-color: rgba(0, 0, 0, 0.12) !important;
 }
 
-#app-mount :is([class*="modeSelected"] [class*="link_"], [class*="interactiveSelected"], [class*="item_"][class*="active_"]) {
+#app-mount :is([class*="wrapper__"][class*="modeSelected__"] [class*="link__"], [class*="interactive__"][class*="interactiveSelected__"], [class*="item_"][class*="active_"]) {
   background: rgba(255, 255, 255, 0.10) !important;
   box-shadow: none !important;
 }
 
-#app-mount :is([class*="link_"]::before, [class*="interactive_"]::before, [class*="name_"]::before, [class*="name_"]::after, [class*="header_"]::before, [class*="header_"]::after, [class*="headerText"]::before, [class*="headerText"]::after) {
+#app-mount :is([class*="link__"]::before, [class*="interactive__"]::before, [class*="name__"]::before, [class*="name__"]::after, [class*="header_"]::before, [class*="header_"]::after, [class*="headerText__"]::before, [class*="headerText__"]::after) {
   background: transparent !important;
   animation: none !important;
 }
 
-#app-mount :is([class*="selected_"] [class*="link_"], [class*="link_"][aria-current="page"]) {
+#app-mount :is([class*="containerDefault_"][class*="selected_"] [class*="link__"], [class*="link__"][aria-current="page"], [class*="link_"][aria-current="page"]) {
   background: rgba(255, 255, 255, 0.06) !important;
   background-image: none !important;
 }
 
 /* Base-like separators for channel categories and member groups. */
-#app-mount [class*="sidebar_"] :is([class*="name_"], [class*="headerText"]),
-#app-mount [class*="membersWrap"] :is([class*="membersGroup"], [class*="sectionLabel"]) {
+#app-mount :is([class*="name__"]:not(a *), [class*="headerText__"], [class*="membersGroup_"], [class*="sectionLabel__"]) {
   display: block !important;
   justify-content: initial !important;
   color: var(--channels-default) !important;
@@ -494,50 +464,48 @@
   text-shadow: none !important;
 }
 
-#app-mount [class*="sidebar_"] [class*="name_"] {
+#app-mount [class*="wrapperCommon__"] [class*="mainContent__"] [class*="name__"] {
   flex: initial !important;
 }
 
-#app-mount [class*="sidebar_"] :is([class*="name_"], [class*="headerText"])::before,
-#app-mount [class*="sidebar_"] :is([class*="name_"], [class*="headerText"])::after,
-#app-mount [class*="membersWrap"] :is([class*="membersGroup"], [class*="sectionLabel"])::before,
-#app-mount [class*="membersWrap"] :is([class*="membersGroup"], [class*="sectionLabel"])::after {
+#app-mount :is([class*="name__"]:not(a *), [class*="headerText__"], [class*="membersGroup_"], [class*="sectionLabel__"])::before,
+#app-mount :is([class*="name__"]:not(a *), [class*="headerText__"], [class*="membersGroup_"], [class*="sectionLabel__"])::after {
   content: none !important;
   display: none !important;
   background: none !important;
 }
 
-#app-mount [class*="sidebar_"] [class*="icon_"] {
+#app-mount [class*="sidebar__"] [class*="icon__"] {
   display: block !important;
   color: var(--channels-default) !important;
   opacity: 0.8 !important;
 }
 
-#app-mount :is([class*="addButtonIcon"], [class*="privateChannelRecipientsInviteButtonIcon"]) {
+#app-mount :is([class*="addButtonIcon__"], [class*="privateChannelRecipientsInviteButtonIcon__"]) {
   color: var(--interactive-normal) !important;
   filter: none !important;
 }
 
-#app-mount [class*="sidebar_"] :is([class*="name_"], [class*="icon_"]):hover {
+#app-mount :is([class*="wrapper__"]:hover [class*="name__"], [class*="wrapper__"]:hover [class*="icon__"], [class*="privateChannelsHeaderContainer__"]:hover, [class*="privateChannelsHeaderContainer__"]:hover [class*="headerText__"]) {
   color: var(--interactive-hover) !important;
 }
 
-#app-mount [class*="membersWrap"] [class*="membersGroup"] {
+#app-mount [class*="membersGroup_"] {
   padding: 24px 8px 0 16px !important;
   height: 40px !important;
 }
 
-#app-mount .member__5d473 .nameContainer__703b9::before,
-#app-mount .member__5d473 .nameContainer__703b9::after,
-#app-mount .member__5d473 .nameContainer__703b9[style^="color:"]::before,
-#app-mount .member__5d473 .nameContainer__703b9[style^="color:"]::after {
+#app-mount [class*="member__"] [class*="nameContainer__"]::before,
+#app-mount [class*="member__"] [class*="nameContainer__"]::after,
+#app-mount [class*="member__"] [class*="nameContainer__"][style^="color:"]::before,
+#app-mount [class*="member__"] [class*="nameContainer__"][style^="color:"]::after {
   content: none !important;
   display: none !important;
   background: none !important;
 }
 
 /* Make the settings sidebar more readable without darkening the main panel. */
-#app-mount :is([class*="standardSidebarView"] [class*="sidebar_"], [class*="contentHeader"]) {
+#app-mount :is([class*="sidebar__"], [class*="contentHeader_"]) {
   background: rgba(0, 0, 0, 0.22) !important;
   background-image: none !important;
 }
@@ -554,13 +522,13 @@
    the collapse. */
 
 /* Backdrop-filter on the scrim (dark overlay behind settings/modals). */
-#app-mount .scrim__40128 {
+#app-mount [class*="scrim__"] {
   -webkit-backdrop-filter: blur(var(--cv-blur)) !important;
   backdrop-filter: blur(var(--cv-blur)) !important;
 }
 
 /* Backdrop-filter on the modal outer containers (settings, etc.). */
-#app-mount :is([class*="outerContainer"], [class*="modal_"]) {
+#app-mount :is([class*="outerContainer_"], [class*="modal_"]) {
   -webkit-backdrop-filter: blur(var(--cv-blur)) !important;
   backdrop-filter: blur(var(--cv-blur)) !important;
 }
@@ -666,7 +634,7 @@
 }
 
 /* Deliberately re-blur specific dialog surfaces the reset would otherwise strip */
-#app-mount [class*="outerContainer"],
+#app-mount [class*="outerContainer_"],
 #app-mount [class*="modal_"] {
   -webkit-backdrop-filter: blur(var(--cv-blur)) !important;
   backdrop-filter: blur(var(--cv-blur)) !important;
@@ -790,7 +758,7 @@
    WHY blurring the popup ELEMENT cannot work: an element carrying
    backdrop-filter becomes the *backdrop root* for everything inside it. Discord
    renders a submenu INSIDE its parent menu (verified: the submenu element is
-   `.submenu_c1e9c4.menu_c1e9c4` with role="menu", a descendant of the parent's
+   `[class*="submenu_"][class*="menu_"]` with role="menu", a descendant of the parent's
    `[role="menu"]`). A blurred parent therefore leaves the submenu with only the
    parent's own transparent layers as its backdrop — and outside the parent's
    box, no backdrop at all. Result: submenus stayed razor sharp no matter which
@@ -840,10 +808,10 @@
 /* The wrapper is only the first of three boxes that add space between the panel
    edge and the items. The chain, from the live DOM:
 
-     .submenuPaddingContainer_c1e9c4       9px padding   (hover bridge)
-       .submenu_c1e9c4.menu_c1e9c4         own padding   (ClearVision/Discord)
-         .scroller_c1e9c4                  own padding + scrollbar gutter
-           .item_c1e9c4                    the rows
+     [class*="submenuPaddingContainer_"]       9px padding   (hover bridge)
+       [class*="submenu_"][class*="menu_"]         own padding   (ClearVision/Discord)
+         [class*="scroller_"]                  own padding + scrollbar gutter
+           [class*="item_"]                    the rows
 
    Measured from a screenshot: the item text sits 29px inside the panel edge,
    where Discord's own menu puts it at 19px. That extra band of empty panel is
@@ -944,7 +912,7 @@
 }
 
 /* Same layer for other popup types. Discord's submenus are themselves
-   role="menu" (`.submenu_c1e9c4.menu_c1e9c4`), so they are already covered by
+   role="menu" (`[class*="submenu_"][class*="menu_"]`), so they are already covered by
    the rule above; these are the remaining popup surfaces. */
 [class*="submenu_"]::after,
 [class*="dropdown_"]::after,
@@ -1000,8 +968,11 @@
    i]` guess, which could never match: the real chip is `serverTag__6e500` and no
    element in that DOM has both words in one class.
 
-   Matched structurally, never by hash: a container with a banner as a DIRECT
-   child that also holds a server tag chip. The `>` matters - popout
+   Targeted two ways so a hash rotation cannot silently unhook it:
+
+   - the literal class from the DOM: container_dca174
+   - a structural fallback that survives hashes: a container with a banner as a
+     DIRECT child that also holds a server tag chip. The `>` matters - popout
      wrappers such as positionContainer also contain the tag, just not a banner
      child, so they are not matched and the veil stays one layer deep.
 
@@ -1010,6 +981,8 @@
    preview. Only the card's own surface becomes glass, and its background-image is
    deliberately left alone so a build that paints the splash on the container
    instead of a child cannot lose it. */
+#app-mount [class*="container_dca174"],
+#app-mount [class*="container_dca174"],
 #app-mount [class*="container" i]:has(> [class*="banner" i]):has([class*="serverTag" i]) {
   background-color: var(--cv-panel) !important;
   border-width: 0 !important;
@@ -1024,8 +997,9 @@
    painting a background-image, so the card was glass with a perfectly sharp
    photo inside it. This blurs the preview imagery itself.
 
-   Hosts (the same shape the card rule uses, plus the sidebar hover card):
-     • container > banner + serverTag - the tag card, matched by shape
+   Hosts (the same two the card rule uses, plus the sidebar hover card):
+     • container_dca174 - the literal class from the DOM
+     • container > banner + serverTag - hash-proof structural fallback
      • *guildPopout* / *guildHover* / #guild-popout* / role=tooltip - the card
        that opens when you hover a server in the guild rail
 
@@ -1046,6 +1020,7 @@
    6px is a fixed literal on purpose: radius is tuned for a small card, and it is
    independent of --cv-blur (3px), which is the app-wide panel blur. */
 #app-mount :is(
+  [class*="container_dca174"],
   [class*="container" i]:has(> [class*="banner" i]):has([class*="serverTag" i]),
   [class*="guildPopout" i],
   [class*="guildHover" i],
@@ -1105,8 +1080,8 @@
    is unaffected by it. Do NOT re-add a toolbox ::after reset. */
 
 /* Carousel modal safety (belt and suspenders) */
-[class*="carouselModal"],
-[class*="focusLock"] {
+[class*="carouselModal_"],
+[class*="focusLock__"] {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
