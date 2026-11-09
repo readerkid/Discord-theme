@@ -1,10 +1,14 @@
 /**
  * @name ClearVision FrostedGlass Blur
  * @author ClearVision Team, customized for Kazratilar
- * @version 1.10.6
+ * @version 1.10.7
  * @description ClearVision V7 with frosted glass backgrounds and adjustable blur behind overlays.
  * @source https://github.com/ClearVision/ClearVision-v7
  *
+ * 1.10.7 — The dark band over the chat. headerBar and the toolbar_ inside it were
+ *          each painted 0.18, so the header stacked to ~0.33 over a message list
+ *          sitting at 0.15. The bar is now one 0.15 veil and the toolbar is
+ *          transparent, so the strip matches the body it sits above.
  * 1.10.6 — Label styling narrowed to where labels live. The 1.10.5 rule reached
  *          the header bar, so a channel subject rendered as an uppercase blue
  *          label ("updates | HORIZON-CHAT"). Category, DM-header, member-group
@@ -403,7 +407,7 @@
 }
 
 #app-mount :is(.container__9293f, [class*="subtitleContainer_"], [class*="contentHeader_"]) {
-  background: rgba(0, 0, 0, 0.18) !important;
+  background: transparent !important;
   border: none !important;
   box-shadow: none !important;
 }
@@ -423,10 +427,18 @@
   background: rgba(255, 255, 255, 0.055) !important;
 }
 
-/* The channel header (ClearVision paints .toolbar_ with --hsl-popout-shading,
-   i.e. ~0.52 black) is the darkest strip on screen. Match the chat body. */
-#app-mount :is([class*="toolbar"], [class*="headerBar"]) {
-  background: rgba(0, 0, 0, 0.18) !important;
+/* The channel header carried two veils: this rule painted headerBar and the
+   toolbar_ that lives inside it, so 0.18 stacked on 0.18 (0.33) over a message
+   list that only carries 0.15 — the strip read as a dark band across the top.
+   Paint the bar once, at exactly the body's level, and leave the toolbar clear. */
+#app-mount [class*="headerBar"] {
+  background: rgba(0, 0, 0, 0.15) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+#app-mount [class*="toolbar"] {
+  background: transparent !important;
   background-image: none !important;
   box-shadow: none !important;
 }
@@ -557,12 +569,17 @@
 }
 
 /* The channel subject / header subtitle is a sentence, not a label. */
-#app-mount :is([class*="topic"], [class*="subtitle"], [class*="headerBar"] [class*="title_"]) {
+#app-mount :is([class*="headerBar"] [class*="topic"], [class*="headerBar"] [class*="subtitle"], [class*="headerBar"] [class*="title_"], [class*="headerBar"] [class*="headerText"], [class*="topic"]) {
   text-transform: none !important;
   letter-spacing: normal !important;
   color: var(--text-muted) !important;
   font-size: 14px !important;
   font-weight: 400 !important;
+}
+
+#app-mount [class*="headerBar"] :is(h1, h2, h3) {
+  text-transform: none !important;
+  letter-spacing: normal !important;
 }
 
 /* Make the settings sidebar more readable without darkening the main panel. */
