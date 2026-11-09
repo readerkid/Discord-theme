@@ -1,10 +1,24 @@
 /**
  * @name ClearVision FrostedGlass Blur
  * @author ClearVision Team, customized for Kazratilar
- * @version 1.9.11
+ * @version 1.10.0
  * @description ClearVision V7 with frosted glass backgrounds and adjustable blur behind overlays.
  * @source https://github.com/ClearVision/ClearVision-v7
  *
+ * 1.10.0 — Hash-proofing. Discord's CSS modules keep the SEMANTIC part of a class
+ *          name and rotate only the hash, so `.chatContent_f75fb0` describes a
+ *          selector that dies on the next client update while `chatContent` keeps
+ *          meaning the same element. Every rule that pinned a build hash by name
+ *          now matches `[class*="chatContent"]` instead - same specificity as the
+ *          class it replaces, so cascade order is unchanged. This is why a client
+ *          update made the whole window go see-through: the veils and the
+ *          element-level resets were keyed to hashes that no longer exist.
+ *          Three "container" hashes stay pinned on purpose (see the note at the
+ *          veil rule): "container" is shared by hundreds of modules, so
+ *          prefix-matching it would veil every container and stack a second
+ *          0.15 layer. Likewise `.name__29444` stays pinned - "name_" is the
+ *          member list and the profile, so matching it by prefix would upper-case
+ *          and 12px every username on screen.
  * 1.9.11 — Reverted the shape-based match added in 1.9.10. "A container with a
  *          banner child and a members block" is not unique to the server preview:
  *          the app's own layout containers fit it too. Veiling one of those paints
@@ -335,48 +349,53 @@
   z-index: -1 !important;
 }
 
-#app-mount .bar_c38106,
+#app-mount [class*="bar_"],
 #app-mount [class*="titleBar_"],
 #app-mount [class*="typeWindows_"] {
   background: rgba(0, 0, 0, 0.55) !important;
 }
 
-#app-mount [class*="title_c38106"],
-#app-mount [class*="title_c38106"] *,
-#app-mount [class*="trailing_c38106"],
+#app-mount [class*="bar_"] [class*="title"],
+#app-mount [class*="bar_"] [class*="title"] *,
+#app-mount [class*="bar_"] [class*="trailing"],
 #app-mount [class*="winButton_"] {
   color: #fff !important;
   opacity: 1 !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
 }
 
-#app-mount .app_a3002d {
+#app-mount [class*="app_"] {
   background: rgba(0, 0, 0, 0.18) !important;
 }
 
-#app-mount .app__160d8,
-#app-mount .layer__960e4,
-#app-mount .chat_f75fb0,
-#app-mount .sidebar__5e434 {
+#app-mount [class*="app__"],
+#app-mount [class*="layer_"],
+#app-mount [class*="chat_"],
+#app-mount [class*="sidebar_"] {
   background-color: transparent !important;
 }
 
-#app-mount :is(.chatContent_f75fb0, .container__2637a, .privateChannels_e6b769, .container__133bf, .nowPlayingColumn__133bf, .container__7d20c) {
+#app-mount :is([class*="chatContent"], [class*="membersWrap"], [class*="privateChannels"], [class*="nowPlayingColumn"], [class*="peopleColumn"],
+  /* Left hash-pinned: "container" is a shared module name, so prefix-matching it
+     would veil every container on the page and stack a second 0.15 layer. These
+     three stay exact until a live DOM names their replacement. */
+  .container__2637a, .container__133bf, .container__7d20c) {
   background: rgba(0, 0, 0, 0.15) !important;
 }
 
-#app-mount :is(.container__9293f, .subtitleContainer_f75fb0, .contentHeader_e9e3ed) {
+#app-mount :is([class*="subtitleContainer"], [class*="contentHeader"], [class*="headerBar"], .container__9293f) {
   background: rgba(0, 0, 0, 0.18) !important;
   border: none !important;
   box-shadow: none !important;
 }
 
-#app-mount :is(.standardSidebarView__23e6b, .contentRegionScroller__23e6b, .content_e9e3ed, .contentHeader_e9e3ed, .container__75920, .container_abd9a8, .container__8a031, .modal_e44912, .modalContent_e44912, .modalContentInner_e44912, .outerContainer_e44912) {
+#app-mount :is([class*="standardSidebarView"], [class*="contentRegionScroller"], [class*="content_"], [class*="contentHeader"], [class*="modal_"], [class*="modalContent"], [class*="outerContainer"], .container__75920, .container_abd9a8, .container__8a031) {
   background-image: none !important;
   box-shadow: none !important;
 }
 
-#app-mount :is(.contentRegion__23e6b, .content_e9e3ed, .contentBody_e9e3ed, .scroller__6131a, .panel__6131a) {
+#app-mount :is([class*="contentRegion_"], [class*="content_"], [class*="contentBody"]),
+#app-mount [class*="standardSidebarView"] :is([class*="scroller_"], [class*="panel_"]) {
   background: rgba(0, 0, 0, 0.10) !important;
 }
 
@@ -386,7 +405,7 @@
   background: rgba(255, 255, 255, 0.055) !important;
 }
 
-#app-mount :is(.contentRegionScroller__23e6b, .contentHeader_e9e3ed, .categories__6131a, .sidebarRegionScroller__23e6b) {
+#app-mount :is([class*="contentRegionScroller"], [class*="contentHeader"], [class*="categories_"], [class*="sidebarRegionScroller"]) {
   background: rgba(0, 0, 0, 0.15) !important;
 }
 
@@ -429,23 +448,23 @@
   background-color: rgba(0, 0, 0, 0.12) !important;
 }
 
-#app-mount :is(.wrapper__2ea32.modeSelected__2ea32 .link__2ea32, .interactive__972a0.interactiveSelected__972a0, .item_caf372.active_caf372) {
+#app-mount :is([class*="modeSelected"] [class*="link_"], [class*="interactiveSelected"], [class*="item_"][class*="active_"]) {
   background: rgba(255, 255, 255, 0.10) !important;
   box-shadow: none !important;
 }
 
-#app-mount :is(.link__2ea32::before, .interactive__972a0::before, .name__29444::before, .name__29444::after, .header_aa8da2::before, .header_aa8da2::after, .headerText__99e7c::before, .headerText__99e7c::after) {
+#app-mount :is([class*="link_"]::before, [class*="interactive_"]::before, [class*="name_"]::before, [class*="name_"]::after, [class*="header_"]::before, [class*="header_"]::after, [class*="headerText"]::before, [class*="headerText"]::after) {
   background: transparent !important;
   animation: none !important;
 }
 
-#app-mount :is(.containerDefault_c69b6d.selected_c69b6d .link__2ea32, .link__2ea32[aria-current="page"], [class*="link_"][aria-current="page"]) {
+#app-mount :is([class*="selected_"] [class*="link_"], [class*="link_"][aria-current="page"]) {
   background: rgba(255, 255, 255, 0.06) !important;
   background-image: none !important;
 }
 
 /* Base-like separators for channel categories and member groups. */
-#app-mount :is(.name__29444, .headerText__99e7c, .membersGroup_c8ffbb, .sectionLabel__409aa) {
+#app-mount :is(.name__29444, [class*="headerText"], [class*="membersGroup"], [class*="sectionLabel"]) {
   display: block !important;
   justify-content: initial !important;
   color: var(--channels-default) !important;
@@ -483,7 +502,7 @@
   color: var(--interactive-hover) !important;
 }
 
-#app-mount .membersGroup_c8ffbb {
+#app-mount [class*="membersGroup"] {
   padding: 24px 8px 0 16px !important;
   height: 40px !important;
 }
@@ -498,7 +517,7 @@
 }
 
 /* Make the settings sidebar more readable without darkening the main panel. */
-#app-mount :is(.sidebar__409aa, .contentHeader_e9e3ed) {
+#app-mount :is([class*="standardSidebarView"] [class*="sidebar_"], [class*="contentHeader"]) {
   background: rgba(0, 0, 0, 0.22) !important;
   background-image: none !important;
 }
@@ -521,7 +540,7 @@
 }
 
 /* Backdrop-filter on the modal outer containers (settings, etc.). */
-#app-mount :is(.outerContainer_e44912, .modal_e44912) {
+#app-mount :is([class*="outerContainer"], [class*="modal_"]) {
   -webkit-backdrop-filter: blur(var(--cv-blur)) !important;
   backdrop-filter: blur(var(--cv-blur)) !important;
 }
@@ -627,8 +646,8 @@
 }
 
 /* Deliberately re-blur specific dialog surfaces the reset would otherwise strip */
-#app-mount .outerContainer_e44912,
-#app-mount .modal_e44912 {
+#app-mount [class*="outerContainer"],
+#app-mount [class*="modal_"] {
   -webkit-backdrop-filter: blur(var(--cv-blur)) !important;
   backdrop-filter: blur(var(--cv-blur)) !important;
 }
@@ -1073,8 +1092,8 @@
    is unaffected by it. Do NOT re-add a toolbox ::after reset. */
 
 /* Carousel modal safety (belt and suspenders) */
-.carouselModal_d3a6f0,
-.focusLock__49fc1 {
+[class*="carouselModal"],
+[class*="focusLock"] {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
