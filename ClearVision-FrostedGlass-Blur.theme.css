@@ -1,10 +1,16 @@
 /**
  * @name ClearVision FrostedGlass Blur
  * @author ClearVision Team, customized for Kazratilar
- * @version 1.10.15
+ * @version 1.10.16
  * @description ClearVision V7 with frosted glass backgrounds and adjustable blur behind overlays.
  * @source https://github.com/ClearVision/ClearVision-v7
  *
+ * 1.10.16 — Header and server-card overrides removed. Neither the veils (0.06, 0.18,
+ *          white 0.10-0.24) nor the card's shape matching and inner-fill clearing
+ *          fixed anything, so the header is no longer touched at all and the card is
+ *          back to the file's own rule. Added: the emoji picker surface is darker
+ *          (0.40), and the composer's emoji button is pinned visible - its glyph was
+ *          inheriting a cleared colour token and rendered as nothing.
  * 1.10.15 — Header matched to the strip beside it, card given weight. The channel
  *          header's white wash made it brighter than the server header to its left;
  *          both sit over the same band of the same photo, so it now takes the same
@@ -490,29 +496,10 @@
   background: rgba(255, 255, 255, 0.16) !important;
 }
 
-/* The channel header must match the SERVER header immediately to its left. Both
-   strips sit over the same band of the same wallpaper, so the only way to guarantee
-   they read as one surface is the same veil over the same image - no white wash, no
-   element-level blur (the server header has neither). 0.22 is what the sidebar's
-   own surface uses, so the two now composite identically. */
-#app-mount [class*="headerBar"] {
-  background: rgba(0, 0, 0, 0.22) !important;
-  background-image: none !important;
-  box-shadow: none !important;
-  border: none !important;
-}
-
-#app-mount [class*="headerBar"] > * {
-  background: transparent !important;
-  background-image: none !important;
-  box-shadow: none !important;
-}
-
-#app-mount [class*="headerBar"]::before,
-#app-mount [class*="headerBar"]::after {
-  background: none !important;
-  box-shadow: none !important;
-}
+/* Header: deliberately NOT overridden. Every veil and wash tried here (0.06, 0.18,
+   black, white) changed the strip without fixing anything, because its tone is the
+   wallpaper band behind it, not the paint on top. ClearVision's own .toolbar_ shading
+   is still cleared below; otherwise the bar is left exactly as the client renders it. */
 
 #app-mount [class*="toolbar"] {
   background: transparent !important;
@@ -696,6 +683,37 @@
    backdrop-filter above the bulletproof [role="dialog"] reset gets it stripped
    again (that reset matches dialogs and every descendant), and this card is a
    dialog. Its rule lives after the reset, near the end of the file. */
+
+/* EMOJI PICKER, opened from a message's hover toolbar. It was still on the generic
+   popup veil (0.25), which reads light next to the chat and the rail; one notch up,
+   since it is a large surface with its own category strip and search field. */
+#app-mount :is(
+  [class*="emojiPicker" i],
+  [class*="expressionPicker" i],
+  [class*="reactionPicker" i]
+) {
+  background-color: rgba(0, 0, 0, 0.40) !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* COMPOSER EMOJI BUTTON. It was rendering invisible: the glyph inherits a token that
+   the frosted composer clears, so the icon had no contrast against the bar. Pin the
+   colour and force the svg visible - same treatment as the window buttons. */
+#app-mount :is([class*="emojiButton" i], [class*="expressionPickerButton" i]) {
+  color: var(--interactive-normal, #b5bac1) !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: flex !important;
+}
+
+#app-mount :is([class*="emojiButton" i], [class*="expressionPickerButton" i]) :is(svg, path, img) {
+  color: inherit !important;
+  fill: currentColor !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
 
 /* === ADJUSTABLE BLUR BEHIND OVERLAYS === */
 /* Change --cv-blur in :root above to adjust blur intensity. 0px disables blur. */
@@ -1250,48 +1268,13 @@
    one rename cannot unhook it. Element-level veil, same material as menus and
    pickers - safe here because a hover card nests no submenus (the reason popups
    use the ::after layer instead does not apply). */
-#app-mount :is(
-  [class*="guildPopout" i],
-  [class*="guildHover" i],
-  [id^="guild-popout"],
-  /* This build names the card neither *popout* nor *guildPopout*: it is a plain
-     container with a banner child inside a layer portal, so it is matched by
-     shape. Both forms are scoped to a layer container, which is where portaled
-     popovers mount - that is what keeps the shape match off app layout boxes. */
-  [class*="layer_"] [class*="container" i]:has(> [class*="banner" i]),
-  [class*="layer_"] [class*="popout" i]:has([class*="banner" i]),
-  [class*="layer_"] [class*="container" i]:has([class*="memberCount" i]),
-  /* Last resort for the server card: whatever it is called, it is a dialog (or a
-     plain box) mounted as a direct child of a layer portal, and it is not a menu. */
-  [class*="layer"] > [role="dialog"]:not([role="menu"]),
-  [class*="layer"] > div:has([class*="banner" i])
-) {
-  /* --cv-panel (0.20) reads as a hole over the dark rail this card opens onto: the
-     backdrop is already near-black, so a 0.20 veil adds almost nothing and the glass
-     looks empty. This card gets its own weight. */
-  background-color: rgba(0, 0, 0, 0.40) !important;
+#app-mount :is([class*="guildPopout" i], [class*="guildHover" i], [id^="guild-popout"]) {
+  background-color: var(--cv-panel) !important;
   border-width: 0 !important;
   outline: 0 !important;
   box-shadow: none !important;
   -webkit-backdrop-filter: blur(3px) !important;
   backdrop-filter: blur(3px) !important;
-}
-
-/* The server card's blur WAS applying (a live probe showed backdrop-filter:
-   blur(3px) on the card element) and still read as a solid slab, because
-   ClearVision paints the card's inner surfaces with --hsl-popout-shading: an opaque
-   child sits over the glass and hides it completely. Colours are cleared; background
-   images are left alone so the banner, which is blurred on its own, survives.
-   Restricted to div/section so buttons keep their fill. */
-#app-mount :is(
-  [class*="guildPopout" i],
-  [class*="guildHover" i],
-  [id^="guild-popout"],
-  [class*="layer_"] [class*="container" i]:has(> [class*="banner" i]),
-  [class*="layer_"] [class*="popout" i]:has([class*="banner" i]),
-  [class*="layer_"] [class*="container" i]:has([class*="memberCount" i])
-) :is(div, section):not([class*="banner" i]):not([class*="splash" i]) {
-  background-color: transparent !important;
 }
 
 [class*="tooltip_"]::after {
