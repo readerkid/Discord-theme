@@ -1,10 +1,15 @@
 /**
  * @name ClearVision FrostedGlass Blur
  * @author ClearVision Team, customized for Kazratilar
- * @version 1.10.5
+ * @version 1.10.6
  * @description ClearVision V7 with frosted glass backgrounds and adjustable blur behind overlays.
  * @source https://github.com/ClearVision/ClearVision-v7
  *
+ * 1.10.6 — Label styling narrowed to where labels live. The 1.10.5 rule reached
+ *          the header bar, so a channel subject rendered as an uppercase blue
+ *          label ("updates | HORIZON-CHAT"). Category, DM-header, member-group
+ *          and section labels now require a sidebar or member-list ancestor, and
+ *          header subjects are explicitly pinned to normal case and body colour.
  * 1.10.5 — Dark shell fixed at the root. `[class*="bar_"]` also matches
  *          sidebar_ and toolbar_, so the channel list and the channel header
  *          carried an extra 0.55 black veil (the "everything is dark" bug);
@@ -491,7 +496,7 @@
    (mainContent_ > name_) plus every name variant, so a hash rotation or the
    old double-underscore builds both land here. Channel rows are inside <a>, so
    `:not(a *)` keeps channel names out of this rule. */
-#app-mount :is([class*="mainContent"] [class*="name_"]:not(a *), [class*="name__"]:not(a *), [class*="headerText"], [class*="membersGroup"], [class*="sectionLabel"]) {
+#app-mount :is([class*="sidebar"] [class*="mainContent"] [class*="name_"]:not(a *), [class*="sidebar"] [class*="name__"]:not(a *), [class*="sidebar"] [class*="headerText"], [class*="members"] [class*="membersGroup"], [class*="sidebar"] [class*="sectionLabel"]) {
   display: block !important;
   justify-content: initial !important;
   color: var(--channels-default) !important;
@@ -510,8 +515,8 @@
 /* The rules ClearVision draws around those labels. `content: none` alone is not
    enough there: its pseudo-elements are flex-grown 2px gradients, so they are
    collapsed as well. */
-#app-mount :is([class*="mainContent"] [class*="name_"]:not(a *), [class*="name__"]:not(a *), [class*="headerText"], [class*="membersGroup"], [class*="sectionLabel"])::before,
-#app-mount :is([class*="mainContent"] [class*="name_"]:not(a *), [class*="name__"]:not(a *), [class*="headerText"], [class*="membersGroup"], [class*="sectionLabel"])::after {
+#app-mount :is([class*="sidebar"] [class*="mainContent"] [class*="name_"]:not(a *), [class*="sidebar"] [class*="name__"]:not(a *), [class*="sidebar"] [class*="headerText"], [class*="members"] [class*="membersGroup"], [class*="sidebar"] [class*="sectionLabel"])::before,
+#app-mount :is([class*="sidebar"] [class*="mainContent"] [class*="name_"]:not(a *), [class*="sidebar"] [class*="name__"]:not(a *), [class*="sidebar"] [class*="headerText"], [class*="members"] [class*="membersGroup"], [class*="sidebar"] [class*="sectionLabel"])::after {
   content: none !important;
   display: none !important;
   background: none !important;
@@ -549,6 +554,15 @@
   content: none !important;
   display: none !important;
   background: none !important;
+}
+
+/* The channel subject / header subtitle is a sentence, not a label. */
+#app-mount :is([class*="topic"], [class*="subtitle"], [class*="headerBar"] [class*="title_"]) {
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  color: var(--text-muted) !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
 }
 
 /* Make the settings sidebar more readable without darkening the main panel. */
