@@ -1,10 +1,17 @@
 /**
  * @name ClearVision FrostedGlass Blur
  * @author ClearVision Team, customized for Kazratilar
- * @version 1.10.13
+ * @version 1.10.14
  * @description ClearVision V7 with frosted glass backgrounds and adjustable blur behind overlays.
  * @source https://github.com/ClearVision/ClearVision-v7
  *
+ * 1.10.14 — The card's blur was there all along. A probe of the open card returned
+ *          backdrop-filter: blur(3px) on the card element, so the rule had matched
+ *          since 1.10.12; what hid it was ClearVision painting the card's inner
+ *          surfaces with --hsl-popout-shading, an opaque child over the glass. Those
+ *          fills are cleared (colours only, the banner image stays). The header goes
+ *          to 0.24 white and the user panel to 0.16, since over the photo's dark
+ *          bands a 0.10-0.14 wash is not visible at all.
  * 1.10.13 — Lift reverted, card matched by portal. The 16% white lift added in
  *          1.10.11 washed the photo's midtones out across the whole window; the
  *          background is now a plain 3px blur again, so the contrast between its
@@ -473,7 +480,7 @@
 /* Bottom-left user/account panel: light translucent surface so the avatar,
    username and status read clearly instead of raw wallpaper. */
 #app-mount :is([class*="panels__"], [class*="accountProfilePanel_"], [class*="accountProfile_"], [class*="accountDetails_"]) {
-  background: rgba(255, 255, 255, 0.055) !important;
+  background: rgba(255, 255, 255, 0.16) !important;
 }
 
 /* The channel header. It is washed LIGHT, not dark: the wallpaper behind it is
@@ -482,7 +489,7 @@
    sits brighter than the image under it, and the wrapper inside it is cleared so
    nothing paints between the two. */
 #app-mount [class*="headerBar"] {
-  background: rgba(255, 255, 255, 0.14) !important;
+  background: rgba(255, 255, 255, 0.24) !important;
   background-image: none !important;
   box-shadow: none !important;
   border: none !important;
@@ -1260,6 +1267,23 @@
   box-shadow: none !important;
   -webkit-backdrop-filter: blur(3px) !important;
   backdrop-filter: blur(3px) !important;
+}
+
+/* The server card's blur WAS applying (a live probe showed backdrop-filter:
+   blur(3px) on the card element) and still read as a solid slab, because
+   ClearVision paints the card's inner surfaces with --hsl-popout-shading: an opaque
+   child sits over the glass and hides it completely. Colours are cleared; background
+   images are left alone so the banner, which is blurred on its own, survives.
+   Restricted to div/section so buttons keep their fill. */
+#app-mount :is(
+  [class*="guildPopout" i],
+  [class*="guildHover" i],
+  [id^="guild-popout"],
+  [class*="layer_"] [class*="container" i]:has(> [class*="banner" i]),
+  [class*="layer_"] [class*="popout" i]:has([class*="banner" i]),
+  [class*="layer_"] [class*="container" i]:has([class*="memberCount" i])
+) :is(div, section):not([class*="banner" i]):not([class*="splash" i]) {
+  background-color: transparent !important;
 }
 
 [class*="tooltip_"]::after {
