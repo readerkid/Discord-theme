@@ -1,10 +1,17 @@
 /**
  * @name ClearVision FrostedGlass Blur
  * @author ClearVision Team, customized for Kazratilar
- * @version 1.9.10
+ * @version 1.9.11
  * @description ClearVision V7 with frosted glass backgrounds and adjustable blur behind overlays.
  * @source https://github.com/ClearVision/ClearVision-v7
  *
+ * 1.9.11 — Reverted the shape-based match added in 1.9.10. "A container with a
+ *          banner child and a members block" is not unique to the server preview:
+ *          the app's own layout containers fit it too. Veiling one of those paints
+ *          0.20 black across the whole window and turns it into a backdrop root,
+ *          which wipes the frost on every surface inside it - hence "everything
+ *          looks weird". Container matching never got the card anyway, so the rule
+ *          cost was all downside. Back to name matching only.
  * 1.9.10 — Server preview by shape instead of by name. The sidebar hover card is
  *          not pointer-targetable (hovering it during element-pick only ever
  *          selects what is behind it), so it was also invisible to name matching.
@@ -969,8 +976,7 @@
    instead of a child cannot lose it. */
 #app-mount [class*="container_dca174"],
 #app-mount [class*="container_dca174"],
-#app-mount [class*="container" i]:has(> [class*="banner" i]):has([class*="serverTag" i]),
-#app-mount [class*="container" i]:has(> [class*="banner" i]):has([class*="members" i]) {
+#app-mount [class*="container" i]:has(> [class*="banner" i]):has([class*="serverTag" i]) {
   background-color: var(--cv-panel) !important;
   border-width: 0 !important;
   outline: 0 !important;
@@ -1009,7 +1015,6 @@
 #app-mount :is(
   [class*="container_dca174"],
   [class*="container" i]:has(> [class*="banner" i]):has([class*="serverTag" i]),
-  [class*="container" i]:has(> [class*="banner" i]):has([class*="members" i]),
   [class*="guildPopout" i],
   [class*="guildHover" i],
   [id^="guild-popout"],
