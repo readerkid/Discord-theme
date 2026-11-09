@@ -342,14 +342,14 @@
   z-index: -1 !important;
 }
 
-#app-mount [class*="bar_"],
+#app-mount [class*="bar_"]:has([class*="titleBar_"]),
 #app-mount [class*="titleBar_"],
 #app-mount [class*="typeWindows_"] {
   background: rgba(0, 0, 0, 0.55) !important;
 }
 
-#app-mount [class*="title_c38106"],
-#app-mount [class*="title_c38106"] *,
+#app-mount [class*="bar_"]:has([class*="titleBar_"]) [class*="title_"],
+#app-mount [class*="bar_"]:has([class*="titleBar_"]) [class*="title_"] *,
 #app-mount [class*="trailing_c38106"],
 #app-mount [class*="winButton_"] {
   color: #fff !important;
@@ -378,12 +378,12 @@
   box-shadow: none !important;
 }
 
-#app-mount :is([class*="standardSidebarView__"], [class*="contentRegionScroller__"], [class*="content_"], [class*="contentHeader_"], .container__75920, .container_abd9a8, .container__8a031, [class*="modal_"], [class*="modalContent_"], [class*="modalContentInner_"], [class*="outerContainer_"]) {
+#app-mount :is([class*="standardSidebarView__"], [class*="contentRegionScroller__"], [class*="standardSidebarView__"] [class*="content_"], [class*="contentHeader_"], .container__75920, .container_abd9a8, .container__8a031, [class*="modal_"], [class*="modalContent_"], [class*="modalContentInner_"], [class*="outerContainer_"]) {
   background-image: none !important;
   box-shadow: none !important;
 }
 
-#app-mount :is([class*="contentRegion__"], [class*="content_"], [class*="contentBody_"], [class*="scroller__"], [class*="panel__"]) {
+#app-mount [class*="standardSidebarView__"] :is([class*="contentRegion__"], [class*="content_"], [class*="contentBody_"], [class*="scroller__"], [class*="panel__"]) {
   background: rgba(0, 0, 0, 0.10) !important;
 }
 
