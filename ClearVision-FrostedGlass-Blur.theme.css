@@ -1,10 +1,18 @@
 /**
  * @name ClearVision FrostedGlass Blur
  * @author ClearVision Team, customized for Kazratilar
- * @version 1.10.7
+ * @version 1.10.8
  * @description ClearVision V7 with frosted glass backgrounds and adjustable blur behind overlays.
  * @source https://github.com/ClearVision/ClearVision-v7
  *
+ * 1.10.8 — Labels pinned to the shape ClearVision actually targets, and a light
+ *          background. Usernames and channel mentions were capitalised because
+ *          `[class*="name_"]` also matches username_ and mentionName_; category
+ *          styling now requires the wrapperCommon > mainContent > name chain, so
+ *          nothing else can match, and categories are sentence case, 16px, 500
+ *          like a normal channel row. Member groups lose CV's ruled design and
+ *          keep Discord's own heading. The wallpaper is blurred by
+ *          --cv-bg-blur (3px) with the shading dropped to 0.10-0.20.
  * 1.10.7 — The dark band over the chat. headerBar and the toolbar_ inside it were
  *          each painted 0.18, so the header stacked to ~0.33 over a message list
  *          sitting at 0.15. The bar is now one 0.15 veil and the toolbar is
@@ -242,6 +250,11 @@
 :root {
   --cv-blur: 3px;
 
+  /* BACKGROUND BLUR. The wallpaper layer is blurred by this much and the shading
+     over it is kept light, so the window reads as frosted glass rather than as a
+     darkened photo. 0px is a sharp wallpaper. */
+  --cv-bg-blur: 3px;
+
   /* POPUP PANEL. One surface, one value - the colour of every popup (menus,
      submenus, popouts, dropdowns, the command list, the pickers). The alpha lives
      in the same band as the rest of the theme's blurred surfaces: the large
@@ -317,7 +330,7 @@
 }
 
 :is(.theme-light, .theme-dark .theme-light) {
-  --background-shading: rgba(252, 252, 252, 0.24);
+  --background-shading: rgba(252, 252, 252, 0.10);
   --card-shading: rgba(252, 252, 252, 0.22);
   --popout-shading: rgba(252, 252, 252, 0.55);
   --modal-shading: rgba(252, 252, 252, 0.42);
@@ -327,7 +340,7 @@
 }
 
 :is(.theme-dark, .theme-light .theme-dark) {
-  --background-shading: rgba(0, 0, 0, 0.30);
+  --background-shading: rgba(0, 0, 0, 0.12);
   --card-shading: rgba(0, 0, 0, 0.24);
   --popout-shading: rgba(0, 0, 0, 0.44);
   --modal-shading: rgba(0, 0, 0, 0.28);
@@ -337,7 +350,7 @@
 }
 
 :is(.theme-darker, .theme-light .theme-darker) {
-  --background-shading: rgba(0, 0, 0, 0.38);
+  --background-shading: rgba(0, 0, 0, 0.16);
   --card-shading: rgba(0, 0, 0, 0.28);
   --popout-shading: rgba(0, 0, 0, 0.52);
   --modal-shading: rgba(0, 0, 0, 0.34);
@@ -347,7 +360,7 @@
 }
 
 :is(.theme-midnight, .theme-light .theme-midnight) {
-  --background-shading: rgba(0, 0, 0, 0.46);
+  --background-shading: rgba(0, 0, 0, 0.20);
   --card-shading: rgba(0, 0, 0, 0.32);
   --popout-shading: rgba(0, 0, 0, 0.58);
   --modal-shading: rgba(0, 0, 0, 0.40);
@@ -359,6 +372,10 @@
 /* FrostedGlass feel on top of ClearVision behavior. */
 #app-mount [class*="bg__"] {
   z-index: -1 !important;
+  filter: blur(var(--cv-bg-blur)) !important;
+  /* Blurring pulls transparent pixels in at the edges; a hair of scale hides
+     that soft rim without visibly zooming the picture. */
+  transform: scale(1.03) !important;
 }
 
 /* The window bar only. Never `[class*="bar_"]`: that substring also matches
@@ -392,7 +409,7 @@
 }
 
 #app-mount [class*="app_"] {
-  background: rgba(0, 0, 0, 0.18) !important;
+  background: rgba(0, 0, 0, 0.10) !important;
 }
 
 #app-mount [class*="app__"],
@@ -501,34 +518,32 @@
   background-image: none !important;
 }
 
-/* Base-like labels for channel categories, member groups and section headers.
-   Current Discord names these `name_<hash>_` (one underscore, trailing), so the
-   old `name__` prefix matched nothing and ClearVision's centred, blue, gradient
-   ruled design ("— CATEGORY —") leaked through. Matched by shape
-   (mainContent_ > name_) plus every name variant, so a hash rotation or the
-   old double-underscore builds both land here. Channel rows are inside <a>, so
-   `:not(a *)` keeps channel names out of this rule. */
-#app-mount :is([class*="sidebar"] [class*="mainContent"] [class*="name_"]:not(a *), [class*="sidebar"] [class*="name__"]:not(a *), [class*="sidebar"] [class*="headerText"], [class*="members"] [class*="membersGroup"], [class*="sidebar"] [class*="sectionLabel"]) {
-  display: block !important;
-  justify-content: initial !important;
+/* CATEGORY LABELS. ClearVision's design here is the centred, blue, gradient-ruled
+   "— CATEGORY —", and it lives on exactly one shape (verified against
+   ClearVision-v7 main.css): `.wrapperCommon_<hash> .mainContent_<hash>
+   .name_<hash>`. That anchor is the point. The old `[class*="name_"]` substring
+   also matched username_, mentionName_, threadName_ and friends, so message
+   usernames came out capitalised and channel mentions inside a topic turned into
+   uppercase labels. Nothing outside a category row contains wrapperCommon.
+   Typography now matches a normal channel row: sentence case, 16px, weight 500. */
+#app-mount :is([class*="wrapperCommon"] [class*="mainContent"] [class*="name_"], [class*="wrapperCommon"] [class*="mainContent"] [class*="name__"]) {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  flex: 1 1 auto !important;
   color: var(--channels-default) !important;
-  font-size: 12px !important;
-  font-weight: 600 !important;
-  line-height: 16px !important;
-  text-transform: uppercase !important;
-  letter-spacing: 0.02em !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  line-height: 20px !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
   text-shadow: none !important;
 }
 
-#app-mount [class*="wrapperCommon"] [class*="mainContent"] [class*="name_"] {
-  flex: initial !important;
-}
-
-/* The rules ClearVision draws around those labels. `content: none` alone is not
-   enough there: its pseudo-elements are flex-grown 2px gradients, so they are
-   collapsed as well. */
-#app-mount :is([class*="sidebar"] [class*="mainContent"] [class*="name_"]:not(a *), [class*="sidebar"] [class*="name__"]:not(a *), [class*="sidebar"] [class*="headerText"], [class*="members"] [class*="membersGroup"], [class*="sidebar"] [class*="sectionLabel"])::before,
-#app-mount :is([class*="sidebar"] [class*="mainContent"] [class*="name_"]:not(a *), [class*="sidebar"] [class*="name__"]:not(a *), [class*="sidebar"] [class*="headerText"], [class*="members"] [class*="membersGroup"], [class*="sidebar"] [class*="sectionLabel"])::after {
+/* CV draws the rules with flex-grown 2px gradient pseudo-elements; `content: none`
+   alone leaves them in the layout, so they are collapsed as well. */
+#app-mount :is([class*="wrapperCommon"] [class*="mainContent"] [class*="name_"], [class*="wrapperCommon"] [class*="mainContent"] [class*="name__"])::before,
+#app-mount :is([class*="wrapperCommon"] [class*="mainContent"] [class*="name_"], [class*="wrapperCommon"] [class*="mainContent"] [class*="name__"])::after {
   content: none !important;
   display: none !important;
   background: none !important;
@@ -554,9 +569,25 @@
   color: var(--interactive-hover) !important;
 }
 
-#app-mount [class*="membersGroup_"] {
+/* Member groups are headings over a list, not channel rows: CV's rules are
+   removed and Discord's own small-caps heading is left alone. */
+#app-mount [class*="membersGroup"] {
   padding: 24px 8px 0 16px !important;
   height: 40px !important;
+  color: var(--channels-default) !important;
+  text-shadow: none !important;
+}
+
+#app-mount [class*="membersGroup"]::before,
+#app-mount [class*="membersGroup"]::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  border: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  flex: 0 0 0 !important;
 }
 
 #app-mount [class*="member__"] [class*="nameContainer__"]::before,
