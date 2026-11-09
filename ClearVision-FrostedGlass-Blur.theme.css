@@ -350,7 +350,7 @@
 
 #app-mount [class*="bar_"]:has([class*="titleBar_"]) [class*="title_"],
 #app-mount [class*="bar_"]:has([class*="titleBar_"]) [class*="title_"] *,
-#app-mount [class*="trailing_c38106"],
+#app-mount [class*="bar_"]:has([class*="titleBar_"]) [class*="trailing_"],
 #app-mount [class*="winButton_"] {
   color: #fff !important;
   opacity: 1 !important;
