@@ -1,10 +1,14 @@
 /**
  * @name ClearVision FrostedGlass Blur
  * @author ClearVision Team, customized for Kazratilar
- * @version 1.10.1
+ * @version 1.10.2
  * @description ClearVision V7 with frosted glass backgrounds and adjustable blur behind overlays.
  * @source https://github.com/ClearVision/ClearVision-v7
  *
+ * 1.10.2 — The last three hashes are gone. The settings containers are matched
+ *          as `[class*="standardSidebarView"] [class*="container_"]`, so that rule can
+ *          only clear images and shadows inside settings, never app-wide. The
+ *          whole file now survives a client update without a single hash.
  * 1.10.1 — Finished the hash sweep: the popup padding and scrollbar-gutter rules
  *          matched `[class*="scroller_c1e9c4"]` by hash, so popups lost their
  *          --cv-popup-pad and their gutter fix after the update. They now scope
@@ -396,7 +400,7 @@
   box-shadow: none !important;
 }
 
-#app-mount :is([class*="standardSidebarView"], [class*="contentRegionScroller"], [class*="content_"], [class*="contentHeader"], [class*="modal_"], [class*="modalContent"], [class*="outerContainer"], .container__75920, .container_abd9a8, .container__8a031) {
+#app-mount :is([class*="standardSidebarView"], [class*="contentRegionScroller"], [class*="content_"], [class*="contentHeader"], [class*="modal_"], [class*="modalContent"], [class*="outerContainer"], [class*="standardSidebarView"] [class*="container_"]) {
   background-image: none !important;
   box-shadow: none !important;
 }
