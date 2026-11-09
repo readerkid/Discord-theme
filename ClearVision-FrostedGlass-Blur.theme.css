@@ -1,10 +1,17 @@
 /**
  * @name ClearVision FrostedGlass Blur
  * @author ClearVision Team, customized for Kazratilar
- * @version 1.10.0
+ * @version 1.10.1
  * @description ClearVision V7 with frosted glass backgrounds and adjustable blur behind overlays.
  * @source https://github.com/ClearVision/ClearVision-v7
  *
+ * 1.10.1 — Finished the hash sweep: the popup padding and scrollbar-gutter rules
+ *          matched `[class*="scroller_c1e9c4"]` by hash, so popups lost their
+ *          --cv-popup-pad and their gutter fix after the update. They now scope
+ *          to `[role="menu"]` plus the semantic name, which is what keeps a
+ *          prefix match from touching the message scroller. The channel/member
+ *          label pseudo rules and the server-tag card's literal class are
+ *          converted too; the card is matched by its shape only.
  * 1.10.0 — Hash-proofing. Discord's CSS modules keep the SEMANTIC part of a class
  *          name and rotate only the hash, so `.chatContent_f75fb0` describes a
  *          selector that dies on the next client update while `chatContent` keeps
@@ -480,8 +487,8 @@
   flex: initial !important;
 }
 
-#app-mount :is(.name__29444, .headerText__99e7c, .membersGroup_c8ffbb, .sectionLabel__409aa)::before,
-#app-mount :is(.name__29444, .headerText__99e7c, .membersGroup_c8ffbb, .sectionLabel__409aa)::after {
+#app-mount :is(.name__29444, [class*="headerText"], [class*="membersGroup"], [class*="sectionLabel"])::before,
+#app-mount :is(.name__29444, [class*="headerText"], [class*="membersGroup"], [class*="sectionLabel"])::after {
   content: none !important;
   display: none !important;
   background: none !important;
@@ -839,7 +846,7 @@
 #app-mount :is([class*="submenuPaddingContainer"], [class*="menuPaddingContainer"]) {
   padding: 0 !important;
 }
-#app-mount :is([class*="submenu_c1e9c4"], [class*="scroller_c1e9c4"]) {
+#app-mount [role="menu"] :is([class*="submenu_"], [class*="scroller_"]) {
   padding: var(--cv-popup-pad) !important;
 }
 
@@ -849,7 +856,7 @@
    time, scrollbar or not. So the right inset was var(--cv-popup-pad) PLUS that
    reserved gutter, and no padding value could even it out.
    `auto` gives the gutter back: both sides are now the padding alone. */
-#app-mount [class*="scroller_c1e9c4"] {
+#app-mount [role="menu"] [class*="scroller_"] {
   scrollbar-gutter: auto !important;
   /* The wrapper and the menu each add their padding on both sides, so the rows
      end up inset twice. The right edge does not need the full second helping -
@@ -980,11 +987,8 @@
    i]` guess, which could never match: the real chip is `serverTag__6e500` and no
    element in that DOM has both words in one class.
 
-   Targeted two ways so a hash rotation cannot silently unhook it:
-
-   - the literal class from the DOM: container_dca174
-   - a structural fallback that survives hashes: a container with a banner as a
-     DIRECT child that also holds a server tag chip. The `>` matters - popout
+   Matched structurally, never by hash: a container with a banner as a DIRECT
+   child that also holds a server tag chip. The `>` matters - popout
      wrappers such as positionContainer also contain the tag, just not a banner
      child, so they are not matched and the veil stays one layer deep.
 
@@ -993,7 +997,6 @@
    preview. Only the card's own surface becomes glass, and its background-image is
    deliberately left alone so a build that paints the splash on the container
    instead of a child cannot lose it. */
-#app-mount [class*="container_dca174"],
 #app-mount [class*="container_dca174"],
 #app-mount [class*="container" i]:has(> [class*="banner" i]):has([class*="serverTag" i]) {
   background-color: var(--cv-panel) !important;
@@ -1009,9 +1012,8 @@
    painting a background-image, so the card was glass with a perfectly sharp
    photo inside it. This blurs the preview imagery itself.
 
-   Hosts (the same two the card rule uses, plus the sidebar hover card):
-     • container_dca174 - the literal class from the DOM
-     • container > banner + serverTag - hash-proof structural fallback
+   Hosts (the same shape the card rule uses, plus the sidebar hover card):
+     • container > banner + serverTag - the tag card, matched by shape
      • *guildPopout* / *guildHover* / #guild-popout* / role=tooltip - the card
        that opens when you hover a server in the guild rail
 
@@ -1032,7 +1034,6 @@
    6px is a fixed literal on purpose: radius is tuned for a small card, and it is
    independent of --cv-blur (3px), which is the app-wide panel blur. */
 #app-mount :is(
-  [class*="container_dca174"],
   [class*="container" i]:has(> [class*="banner" i]):has([class*="serverTag" i]),
   [class*="guildPopout" i],
   [class*="guildHover" i],
