@@ -1,10 +1,17 @@
 /**
  * @name ClearVision FrostedGlass Blur
  * @author ClearVision Team, customized for Kazratilar
- * @version 1.10.9
+ * @version 1.10.10
  * @description ClearVision V7 with frosted glass backgrounds and adjustable blur behind overlays.
  * @source https://github.com/ClearVision/ClearVision-v7
  *
+ * 1.10.10 — Header washed light, chevron restored, server card frosted. The header
+ *          is now rgba(255,255,255,0.06) instead of a black veil: the wallpaper
+ *          behind it is the dark top band of the photo, so black there compounded
+ *          into a strip that no small alpha could rescue. The category chevron was
+ *          being shrunk to nothing by the flex-grown name beside it and is pinned
+ *          at 16px. The server hover card (banner + counts, no tag chip) never
+ *          matched the tag-keyed frost rules and is now blurred directly.
  * 1.10.9 — Blur moved into the wallpaper, and three layout faults fixed. The
  *          background is now a pre-blurred (3px) 1920x1080 copy of the original
  *          image, inlined as a data URI, so no CSS filter or transform touches the
@@ -444,13 +451,27 @@
   background: rgba(255, 255, 255, 0.055) !important;
 }
 
-/* The channel header used to carry two veils (headerBar and the toolbar_ inside
-   it), which stacked to ~0.33 and read as a dark band across the top. It now gets
-   a single light veil and the toolbar is left clear, so the bar reads as part of
-   the same glass as the messages under it. */
+/* The channel header. It is washed LIGHT, not dark: the wallpaper behind it is
+   the dark top band of the photo, so any black veil there compounds into a near
+   black strip no matter how small the alpha gets. A light wash guarantees the bar
+   sits brighter than the image under it, and the wrapper inside it is cleared so
+   nothing paints between the two. */
 #app-mount [class*="headerBar"] {
-  background: rgba(0, 0, 0, 0.06) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
   background-image: none !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+#app-mount [class*="headerBar"] > * {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+#app-mount [class*="headerBar"]::before,
+#app-mount [class*="headerBar"]::after {
+  background: none !important;
   box-shadow: none !important;
 }
 
@@ -542,6 +563,19 @@
 
 /* CV draws the rules with flex-grown 2px gradient pseudo-elements; `content: none`
    alone leaves them in the layout, so they are collapsed as well. */
+/* The collapse chevron. The category name is grown with flex above; without this
+   the arrow, which is a plain svg sibling, is shrunk to nothing and the row looks
+   like it has lost its control. */
+#app-mount [class*="wrapperCommon"] [class*="mainContent"] > :is(svg, [class*="arrow"], [class*="chevron"], [class*="icon"]) {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  flex: 0 0 auto !important;
+  width: 16px !important;
+  min-width: 16px !important;
+  height: 16px !important;
+}
+
 #app-mount :is([class*="wrapperCommon"] [class*="mainContent"] [class*="name_"], [class*="wrapperCommon"] [class*="mainContent"] [class*="name__"])::before,
 #app-mount :is([class*="wrapperCommon"] [class*="mainContent"] [class*="name_"], [class*="wrapperCommon"] [class*="mainContent"] [class*="name__"])::after {
   content: none !important;
@@ -617,6 +651,19 @@
 #app-mount :is([class*="sidebar__"], [class*="contentHeader_"]) {
   background: rgba(0, 0, 0, 0.22) !important;
   background-image: none !important;
+}
+
+/* Server hover card. It has a banner and member counts but no tag chip, so the
+   tag-keyed rules never reached it and it stayed a solid slab. It is a leaf
+   popover (no submenus), so element-level blur is safe here. */
+#app-mount :is([class*="guilds"] [class*="popout"], [class*="guild" i][class*="popout" i], [class*="popout" i]:has([class*="memberCount" i])) {
+  background: rgba(0, 0, 0, 0.25) !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+  -webkit-backdrop-filter: blur(var(--cv-blur)) saturate(1.1) !important;
+  backdrop-filter: blur(var(--cv-blur)) saturate(1.1) !important;
 }
 
 /* === ADJUSTABLE BLUR BEHIND OVERLAYS === */
