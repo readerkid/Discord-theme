@@ -35,9 +35,8 @@
  *          Three "container" hashes stay pinned on purpose (see the note at the
  *          veil rule): "container" is shared by hundreds of modules, so
  *          prefix-matching it would veil every container and stack a second
- *          0.15 layer. Likewise `.name__29444` stays pinned - "name_" is the
- *          member list and the profile, so matching it by prefix would upper-case
- *          and 12px every username on screen.
+ *          0.15 layer. `name_` is scoped to the sidebar instead, because matching
+ *          it globally would upper-case and 12px every username on screen.
  * 1.9.11 — Reverted the shape-based match added in 1.9.10. "A container with a
  *          banner child and a members block" is not unique to the server preview:
  *          the app's own layout containers fit it too. Veiling one of those paints
