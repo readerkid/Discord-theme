@@ -997,7 +997,6 @@
    preview. Only the card's own surface becomes glass, and its background-image is
    deliberately left alone so a build that paints the splash on the container
    instead of a child cannot lose it. */
-#app-mount [class*="container_dca174"],
 #app-mount [class*="container" i]:has(> [class*="banner" i]):has([class*="serverTag" i]) {
   background-color: var(--cv-panel) !important;
   border-width: 0 !important;
