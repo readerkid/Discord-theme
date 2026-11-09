@@ -1,10 +1,17 @@
 /**
  * @name ClearVision FrostedGlass Blur
  * @author ClearVision Team, customized for Kazratilar
- * @version 1.10.14
+ * @version 1.10.15
  * @description ClearVision V7 with frosted glass backgrounds and adjustable blur behind overlays.
  * @source https://github.com/ClearVision/ClearVision-v7
  *
+ * 1.10.15 — Header matched to the strip beside it, card given weight. The channel
+ *          header's white wash made it brighter than the server header to its left;
+ *          both sit over the same band of the same photo, so it now takes the same
+ *          0.22 veil the sidebar uses, with no element-level blur, and the two
+ *          composite identically. The server card, once its inner fills were cleared,
+ *          read as a hole: at 0.20 over a near-black rail there was nothing to see,
+ *          so it carries 0.40.
  * 1.10.14 — The card's blur was there all along. A probe of the open card returned
  *          backdrop-filter: blur(3px) on the card element, so the rule had matched
  *          since 1.10.12; what hid it was ClearVision painting the card's inner
@@ -483,18 +490,16 @@
   background: rgba(255, 255, 255, 0.16) !important;
 }
 
-/* The channel header. It is washed LIGHT, not dark: the wallpaper behind it is
-   the dark top band of the photo, so any black veil there compounds into a near
-   black strip no matter how small the alpha gets. A light wash guarantees the bar
-   sits brighter than the image under it, and the wrapper inside it is cleared so
-   nothing paints between the two. */
+/* The channel header must match the SERVER header immediately to its left. Both
+   strips sit over the same band of the same wallpaper, so the only way to guarantee
+   they read as one surface is the same veil over the same image - no white wash, no
+   element-level blur (the server header has neither). 0.22 is what the sidebar's
+   own surface uses, so the two now composite identically. */
 #app-mount [class*="headerBar"] {
-  background: rgba(255, 255, 255, 0.24) !important;
+  background: rgba(0, 0, 0, 0.22) !important;
   background-image: none !important;
   box-shadow: none !important;
   border: none !important;
-  -webkit-backdrop-filter: blur(var(--cv-blur)) !important;
-  backdrop-filter: blur(var(--cv-blur)) !important;
 }
 
 #app-mount [class*="headerBar"] > * {
@@ -1261,7 +1266,10 @@
   [class*="layer"] > [role="dialog"]:not([role="menu"]),
   [class*="layer"] > div:has([class*="banner" i])
 ) {
-  background-color: var(--cv-panel) !important;
+  /* --cv-panel (0.20) reads as a hole over the dark rail this card opens onto: the
+     backdrop is already near-black, so a 0.20 veil adds almost nothing and the glass
+     looks empty. This card gets its own weight. */
+  background-color: rgba(0, 0, 0, 0.40) !important;
   border-width: 0 !important;
   outline: 0 !important;
   box-shadow: none !important;
