@@ -1,10 +1,18 @@
 /**
  * @name ClearVision FrostedGlass Blur
  * @author ClearVision Team, customized for Kazratilar
- * @version 1.10.2
+ * @version 1.10.3
  * @description ClearVision V7 with frosted glass backgrounds and adjustable blur behind overlays.
  * @source https://github.com/ClearVision/ClearVision-v7
  *
+ * 1.10.3 — Pulled the prefixes back in. Matching bare `content_`, `app_` and
+ *          `headerBar` hit dozens of nested wrappers, so veils stacked and the
+ *          window went dark and contrasty. They are now scoped (app shell by
+ *          child, settings panes under standardSidebarView) and `headerBar` is
+ *          gone. The channel/category label rule had died with .name__29444,
+ *          which is why category names fell back to ClearVision blue; it now
+ *          matches name_ inside the sidebar only, so usernames elsewhere keep
+ *          their own styling.
  * 1.10.2 — The last three hashes are gone. The settings containers are matched
  *          as `[class*="standardSidebarView"] [class*="container_"]`, so that rule can
  *          only clear images and shadows inside settings, never app-wide. The
@@ -375,7 +383,7 @@
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
 }
 
-#app-mount [class*="app_"] {
+#app-mount > [class*="app_"] {
   background: rgba(0, 0, 0, 0.18) !important;
 }
 
@@ -394,19 +402,18 @@
   background: rgba(0, 0, 0, 0.15) !important;
 }
 
-#app-mount :is([class*="subtitleContainer"], [class*="contentHeader"], [class*="headerBar"], .container__9293f) {
+#app-mount :is([class*="subtitleContainer"], [class*="contentHeader"]) {
   background: rgba(0, 0, 0, 0.18) !important;
   border: none !important;
   box-shadow: none !important;
 }
 
-#app-mount :is([class*="standardSidebarView"], [class*="contentRegionScroller"], [class*="content_"], [class*="contentHeader"], [class*="modal_"], [class*="modalContent"], [class*="outerContainer"], [class*="standardSidebarView"] [class*="container_"]) {
+#app-mount :is([class*="standardSidebarView"], [class*="contentRegionScroller"], [class*="contentHeader"], [class*="modal_"], [class*="modalContent"], [class*="outerContainer"], [class*="standardSidebarView"] [class*="container_"]) {
   background-image: none !important;
   box-shadow: none !important;
 }
 
-#app-mount :is([class*="contentRegion_"], [class*="content_"], [class*="contentBody"]),
-#app-mount [class*="standardSidebarView"] :is([class*="scroller_"], [class*="panel_"]) {
+#app-mount [class*="standardSidebarView"] :is([class*="contentRegion_"], [class*="contentBody"], [class*="scroller_"], [class*="panel_"]) {
   background: rgba(0, 0, 0, 0.10) !important;
 }
 
@@ -475,7 +482,8 @@
 }
 
 /* Base-like separators for channel categories and member groups. */
-#app-mount :is(.name__29444, [class*="headerText"], [class*="membersGroup"], [class*="sectionLabel"]) {
+#app-mount [class*="sidebar_"] :is([class*="name_"], [class*="headerText"]),
+#app-mount [class*="membersWrap"] :is([class*="membersGroup"], [class*="sectionLabel"]) {
   display: block !important;
   justify-content: initial !important;
   color: var(--channels-default) !important;
@@ -487,33 +495,35 @@
   text-shadow: none !important;
 }
 
-#app-mount .wrapperCommon__29444 .mainContent__29444 .name__29444 {
+#app-mount [class*="sidebar_"] [class*="name_"] {
   flex: initial !important;
 }
 
-#app-mount :is(.name__29444, [class*="headerText"], [class*="membersGroup"], [class*="sectionLabel"])::before,
-#app-mount :is(.name__29444, [class*="headerText"], [class*="membersGroup"], [class*="sectionLabel"])::after {
+#app-mount [class*="sidebar_"] :is([class*="name_"], [class*="headerText"])::before,
+#app-mount [class*="sidebar_"] :is([class*="name_"], [class*="headerText"])::after,
+#app-mount [class*="membersWrap"] :is([class*="membersGroup"], [class*="sectionLabel"])::before,
+#app-mount [class*="membersWrap"] :is([class*="membersGroup"], [class*="sectionLabel"])::after {
   content: none !important;
   display: none !important;
   background: none !important;
 }
 
-#app-mount .icon__29444 {
+#app-mount [class*="sidebar_"] [class*="icon_"] {
   display: block !important;
   color: var(--channels-default) !important;
   opacity: 0.8 !important;
 }
 
-#app-mount :is(.addButtonIcon__29444, .privateChannelRecipientsInviteButtonIcon__99e7c) {
+#app-mount :is([class*="addButtonIcon"], [class*="privateChannelRecipientsInviteButtonIcon"]) {
   color: var(--interactive-normal) !important;
   filter: none !important;
 }
 
-#app-mount :is(.wrapper__29444:hover .name__29444, .wrapper__29444:hover .icon__29444, .privateChannelsHeaderContainer__99e7c:hover, .privateChannelsHeaderContainer__99e7c:hover .headerText__99e7c) {
+#app-mount [class*="sidebar_"] :is([class*="name_"], [class*="icon_"]):hover {
   color: var(--interactive-hover) !important;
 }
 
-#app-mount [class*="membersGroup"] {
+#app-mount [class*="membersWrap"] [class*="membersGroup"] {
   padding: 24px 8px 0 16px !important;
   height: 40px !important;
 }
