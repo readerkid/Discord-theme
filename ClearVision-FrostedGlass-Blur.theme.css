@@ -1,10 +1,14 @@
 /**
  * @name ClearVision FrostedGlass Blur
  * @author ClearVision Team, customized for Kazratilar
- * @version 1.10.16
+ * @version 1.10.17
  * @description ClearVision V7 with frosted glass backgrounds and adjustable blur behind overlays.
  * @source https://github.com/ClearVision/ClearVision-v7
  *
+ * 1.10.17 — Header lightening restored, at two thirds of the old strength. The white
+ *          wash plus backdrop blur is back at 0.18 (it was 0.24 when it read slightly
+ *          too bright), with the wrapper and pseudo-elements cleared so nothing paints
+ *          between the wash and the bar.
  * 1.10.16 — Header and server-card overrides removed. Neither the veils (0.06, 0.18,
  *          white 0.10-0.24) nor the card's shape matching and inner-fill clearing
  *          fixed anything, so the header is no longer touched at all and the card is
@@ -496,10 +500,31 @@
   background: rgba(255, 255, 255, 0.16) !important;
 }
 
-/* Header: deliberately NOT overridden. Every veil and wash tried here (0.06, 0.18,
-   black, white) changed the strip without fixing anything, because its tone is the
-   wallpaper band behind it, not the paint on top. ClearVision's own .toolbar_ shading
-   is still cleared below; otherwise the bar is left exactly as the client renders it. */
+/* Header: lightened by a white wash over its own backdrop blur - the recipe that
+   actually lifted it. Strength is the whole point: 0.24 read a touch too bright,
+   while 0.10-0.14 disappeared into the photo's dark top band, so this sits between
+   them. This is the one number to change if it needs to go further either way. */
+#app-mount [class*="headerBar"] {
+  background: rgba(255, 255, 255, 0.18) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border: none !important;
+  -webkit-backdrop-filter: blur(var(--cv-blur)) !important;
+  backdrop-filter: blur(var(--cv-blur)) !important;
+}
+
+/* Nothing may paint between the wash and the bar. */
+#app-mount [class*="headerBar"] > * {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+#app-mount [class*="headerBar"]::before,
+#app-mount [class*="headerBar"]::after {
+  background: none !important;
+  box-shadow: none !important;
+}
 
 #app-mount [class*="toolbar"] {
   background: transparent !important;
