@@ -1,10 +1,20 @@
 /**
  * @name ClearVision FrostedGlass Blur
  * @author ClearVision Team, customized for Kazratilar
- * @version 1.10.4
+ * @version 1.10.5
  * @description ClearVision V7 with frosted glass backgrounds and adjustable blur behind overlays.
  * @source https://github.com/ClearVision/ClearVision-v7
  *
+ * 1.10.5 — Dark shell fixed at the root. `[class*="bar_"]` also matches
+ *          sidebar_ and toolbar_, so the channel list and the channel header
+ *          carried an extra 0.55 black veil (the "everything is dark" bug);
+ *          the window bar is now painted alone and the header toolbar drops to
+ *          the body's weight. Category and member-group labels are matched by
+ *          their real shape, `mainContent_ > name_` — the retired `name__`
+ *          prefix matched nothing, which let ClearVision's centred blue
+ *          gradient labels ("— CATEGORY —") through. Window buttons are forced
+ *          visible, and the guild hover card (no tag chip, only member counts)
+ *          gets the same glass as the tag card.
  * 1.10.4 — Rebuilt from 1.9.11 rather than patching 1.10.x, which had lost the
  *          file's own convention. The sweep matched `[class*="content_"]`,
  *          `[class*="app_"]`, `[class*="bar_"]` and `[class*="header_"]`, so each
@@ -342,19 +352,34 @@
   z-index: -1 !important;
 }
 
-#app-mount [class*="bar_"]:has([class*="titleBar_"]),
-#app-mount [class*="titleBar_"],
-#app-mount [class*="typeWindows_"] {
-  background: rgba(0, 0, 0, 0.55) !important;
+/* The window bar only. Never `[class*="bar_"]`: that substring also matches
+   sidebar_ and toolbar_, which painted the channel list and the channel header
+   with this same 0.55 black, so the whole window read dark. */
+#app-mount :is([class*="titleBar"], [class*="typeWindows"]) {
+  background: rgba(0, 0, 0, 0.62) !important;
 }
 
-#app-mount [class*="bar_"]:has([class*="titleBar_"]) [class*="title_"],
-#app-mount [class*="bar_"]:has([class*="titleBar_"]) [class*="title_"] *,
-#app-mount [class*="bar_"]:has([class*="titleBar_"]) [class*="trailing_"],
-#app-mount [class*="winButton_"] {
+#app-mount :is([class*="titleBar"], [class*="typeWindows"]) :is([class*="title_"], [class*="trailing_"], [class*="winButton"]) {
   color: #fff !important;
   opacity: 1 !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+
+/* Window controls: some builds ship them at opacity 0 or with a transparent
+   icon colour, which reads as "the minimise/restore/close buttons vanished". */
+#app-mount [class*="winButton"] {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: #fff !important;
+  -webkit-app-region: no-drag !important;
+}
+
+#app-mount [class*="winButton"] svg,
+#app-mount [class*="winButton"] svg * {
+  color: #fff !important;
+  fill: currentColor !important;
+  opacity: 1 !important;
 }
 
 #app-mount [class*="app_"] {
@@ -391,6 +416,14 @@
    username and status read clearly instead of raw wallpaper. */
 #app-mount :is([class*="panels__"], [class*="accountProfilePanel_"], [class*="accountProfile_"], [class*="accountDetails_"]) {
   background: rgba(255, 255, 255, 0.055) !important;
+}
+
+/* The channel header (ClearVision paints .toolbar_ with --hsl-popout-shading,
+   i.e. ~0.52 black) is the darkest strip on screen. Match the chat body. */
+#app-mount :is([class*="toolbar"], [class*="headerBar"]) {
+  background: rgba(0, 0, 0, 0.18) !important;
+  background-image: none !important;
+  box-shadow: none !important;
 }
 
 #app-mount :is([class*="contentRegionScroller__"], [class*="contentHeader_"], [class*="categories__"], [class*="sidebarRegionScroller__"]) {
@@ -451,8 +484,14 @@
   background-image: none !important;
 }
 
-/* Base-like separators for channel categories and member groups. */
-#app-mount :is([class*="name__"]:not(a *), [class*="headerText__"], [class*="membersGroup_"], [class*="sectionLabel__"]) {
+/* Base-like labels for channel categories, member groups and section headers.
+   Current Discord names these `name_<hash>_` (one underscore, trailing), so the
+   old `name__` prefix matched nothing and ClearVision's centred, blue, gradient
+   ruled design ("— CATEGORY —") leaked through. Matched by shape
+   (mainContent_ > name_) plus every name variant, so a hash rotation or the
+   old double-underscore builds both land here. Channel rows are inside <a>, so
+   `:not(a *)` keeps channel names out of this rule. */
+#app-mount :is([class*="mainContent"] [class*="name_"]:not(a *), [class*="name__"]:not(a *), [class*="headerText"], [class*="membersGroup"], [class*="sectionLabel"]) {
   display: block !important;
   justify-content: initial !important;
   color: var(--channels-default) !important;
@@ -464,15 +503,23 @@
   text-shadow: none !important;
 }
 
-#app-mount [class*="wrapperCommon__"] [class*="mainContent__"] [class*="name__"] {
+#app-mount [class*="wrapperCommon"] [class*="mainContent"] [class*="name_"] {
   flex: initial !important;
 }
 
-#app-mount :is([class*="name__"]:not(a *), [class*="headerText__"], [class*="membersGroup_"], [class*="sectionLabel__"])::before,
-#app-mount :is([class*="name__"]:not(a *), [class*="headerText__"], [class*="membersGroup_"], [class*="sectionLabel__"])::after {
+/* The rules ClearVision draws around those labels. `content: none` alone is not
+   enough there: its pseudo-elements are flex-grown 2px gradients, so they are
+   collapsed as well. */
+#app-mount :is([class*="mainContent"] [class*="name_"]:not(a *), [class*="name__"]:not(a *), [class*="headerText"], [class*="membersGroup"], [class*="sectionLabel"])::before,
+#app-mount :is([class*="mainContent"] [class*="name_"]:not(a *), [class*="name__"]:not(a *), [class*="headerText"], [class*="membersGroup"], [class*="sectionLabel"])::after {
   content: none !important;
   display: none !important;
   background: none !important;
+  border: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  flex: 0 0 0 !important;
 }
 
 #app-mount [class*="sidebar__"] [class*="icon__"] {
@@ -981,9 +1028,22 @@
    preview. Only the card's own surface becomes glass, and its background-image is
    deliberately left alone so a build that paints the splash on the container
    instead of a child cannot lose it. */
-#app-mount [class*="container_dca174"],
-#app-mount [class*="container_dca174"],
 #app-mount [class*="container" i]:has(> [class*="banner" i]):has([class*="serverTag" i]) {
+  background-color: var(--cv-panel) !important;
+  border-width: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: blur(3px) !important;
+  backdrop-filter: blur(3px) !important;
+}
+
+/* === GUILD HOVER CARD (no tag chip) ===
+   The card that opens when you hover a server in the rail shows the icon, the
+   name and the member counts - it has no serverTag chip, so the tag-shaped card
+   rule above never matched it and it stayed an opaque, unblurred box. Same
+   glass material, keyed on the counts instead. */
+#app-mount [class*="container" i]:has(> [class*="banner" i]):has([class*="memberCount" i]),
+#app-mount [class*="popout" i]:has([class*="banner" i]) {
   background-color: var(--cv-panel) !important;
   border-width: 0 !important;
   outline: 0 !important;
@@ -1024,7 +1084,10 @@
   [class*="container" i]:has(> [class*="banner" i]):has([class*="serverTag" i]),
   [class*="guildPopout" i],
   [class*="guildHover" i],
+  [class*="guild" i][class*="popout" i],
   [id^="guild-popout"],
+  [class*="popout" i]:has([class*="banner" i]),
+  [class*="container" i]:has(> [class*="banner" i]),
   [role="tooltip"]
 ) :is([class*="banner" i], [class*="splash" i]) {
   -webkit-filter: blur(6px) !important;
