@@ -1,10 +1,17 @@
 /**
  * @name ClearVision FrostedGlass Blur
  * @author ClearVision Team, customized for Kazratilar
- * @version 1.10.11
+ * @version 1.10.12
  * @description ClearVision V7 with frosted glass backgrounds and adjustable blur behind overlays.
  * @source https://github.com/ClearVision/ClearVision-v7
  *
+ * 1.10.12 — Server hover card actually blurred. The 1.10.10 rule was declared above
+ *          the bulletproof [role="dialog"] reset, which clears backdrop-filter on
+ *          dialogs and every descendant with !important - and that card is a
+ *          dialog, so the blur was stripped before it could paint. The card's
+ *          frost now sits after the reset, and it is matched by shape too (a
+ *          container with a banner child inside a layer portal), since this build
+ *          gives it neither a *popout* nor a *guildPopout* class.
  * 1.10.11 — The dark header was the photograph. A DOM dump of the top strip found
  *          no painter above 0.10 (the only 0.8 black element was the hidden
  *          drag-and-drop uploadArea), so the darkness was the photo's dark sky band
@@ -665,18 +672,10 @@
   background-image: none !important;
 }
 
-/* Server hover card. It has a banner and member counts but no tag chip, so the
-   tag-keyed rules never reached it and it stayed a solid slab. It is a leaf
-   popover (no submenus), so element-level blur is safe here. */
-#app-mount :is([class*="guilds"] [class*="popout"], [class*="guild" i][class*="popout" i], [class*="popout" i]:has([class*="memberCount" i])) {
-  background: rgba(0, 0, 0, 0.25) !important;
-  background-image: none !important;
-  border: none !important;
-  box-shadow: none !important;
-  overflow: hidden !important;
-  -webkit-backdrop-filter: blur(var(--cv-blur)) saturate(1.1) !important;
-  backdrop-filter: blur(var(--cv-blur)) saturate(1.1) !important;
-}
+/* NOTE: the server hover card's frost is NOT declared here. Anything with a
+   backdrop-filter above the bulletproof [role="dialog"] reset gets it stripped
+   again (that reset matches dialogs and every descendant), and this card is a
+   dialog. Its rule lives after the reset, near the end of the file. */
 
 /* === ADJUSTABLE BLUR BEHIND OVERLAYS === */
 /* Change --cv-blur in :root above to adjust blur intensity. 0px disables blur. */
@@ -1231,7 +1230,18 @@
    one rename cannot unhook it. Element-level veil, same material as menus and
    pickers - safe here because a hover card nests no submenus (the reason popups
    use the ::after layer instead does not apply). */
-#app-mount :is([class*="guildPopout" i], [class*="guildHover" i], [id^="guild-popout"]) {
+#app-mount :is(
+  [class*="guildPopout" i],
+  [class*="guildHover" i],
+  [id^="guild-popout"],
+  /* This build names the card neither *popout* nor *guildPopout*: it is a plain
+     container with a banner child inside a layer portal, so it is matched by
+     shape. Both forms are scoped to a layer container, which is where portaled
+     popovers mount - that is what keeps the shape match off app layout boxes. */
+  [class*="layer_"] [class*="container" i]:has(> [class*="banner" i]),
+  [class*="layer_"] [class*="popout" i]:has([class*="banner" i]),
+  [class*="layer_"] [class*="container" i]:has([class*="memberCount" i])
+) {
   background-color: var(--cv-panel) !important;
   border-width: 0 !important;
   outline: 0 !important;
