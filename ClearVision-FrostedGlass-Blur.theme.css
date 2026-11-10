@@ -1,10 +1,16 @@
 /**
  * @name ClearVision FrostedGlass Blur
  * @author ClearVision Team, customized for Kazratilar
- * @version 1.10.22
+ * @version 1.10.23
  * @description ClearVision V7 with frosted glass backgrounds and adjustable blur behind overlays.
  * @source https://github.com/ClearVision/ClearVision-v7
  *
+ * 1.10.23 — The header wash is a dark veil now, rgba(0, 0, 0, 0.15) - the value the theme
+ *          already uses on the chrome around the server name - because a white wash can
+ *          only ever lighten, which is why 0.18 -> 0.10 -> 0.05 never matched. The label
+ *          rule (topic / subtitle sizing) no longer matches the channel name's own h1:
+ *          its `[class*="title_"]` member hit title_ybUK7Z, leaving the channel name at
+ *          14px muted instead of its own size.
  * 1.10.22 — The header wash dropped again, 0.10 -> 0.05 white: at 0.10 both header rows
  *          still read lighter than the chrome in the top left. One knob for both rows,
  *          --cv-header-wash in :root, so they stay equal.
@@ -340,12 +346,15 @@
   --cv-blur: 3px;
 
   /* HEADER WASH. One tone for BOTH header rows - the channel header and the thread
-     header - so they cannot drift apart again. White at a low alpha lightens the strip
-     without hiding the wallpaper. 0.18 was lighter than the chrome in the top left, and
-     0.10 still read light, so this is 0.05 - half again. Below about 0.03 a white wash
-     stops being visible at all; past that the lever is a dark veil instead, e.g.
-     rgba(0, 0, 0, 0.10). This is the only number to move. */
-  --cv-header-wash: rgba(255, 255, 255, 0.05);
+     header - so they cannot drift apart again.
+
+     It is a DARK veil, not a white one. White can only lighten, which is why 0.18 ->
+     0.10 -> 0.05 never got the rows down to the chrome they sit against: at 0.05 the wash
+     had almost stopped existing and the rows still read light. 0.15 black is the value
+     this theme already puts on the large chrome surfaces around the server name, so the
+     headers now match their neighbours by construction. This is the only number to move,
+     and both rows move together. */
+  --cv-header-wash: rgba(0, 0, 0, 0.15);
 
   /* POPUP PANEL. One surface, one value - the colour of every popup (menus,
      submenus, popouts, dropdowns, the command list, the pickers). The alpha lives
@@ -768,7 +777,7 @@
 }
 
 /* The channel subject / header subtitle is a sentence, not a label. */
-#app-mount :is([class*="title_z_gUBg"] [class*="topic"], [class*="title_z_gUBg"] [class*="subtitle"], [class*="title_z_gUBg"] [class*="title_"], [class*="title_z_gUBg"] [class*="headerText"], [class*="topic"]) {
+#app-mount :is([class*="title_z_gUBg"] [class*="topic"], [class*="title_z_gUBg"] [class*="subtitle"], [class*="title_z_gUBg"] [class*="headerText"], [class*="topic"]) {
   text-transform: none !important;
   letter-spacing: normal !important;
   color: var(--text-muted) !important;
