@@ -1,10 +1,18 @@
 /**
  * @name ClearVision FrostedGlass Blur
  * @author ClearVision Team, customized for Kazratilar
- * @version 1.10.17
+ * @version 1.10.18
  * @description ClearVision V7 with frosted glass backgrounds and adjustable blur behind overlays.
  * @source https://github.com/ClearVision/ClearVision-v7
  *
+ * 1.10.18 — The header wash was matching nothing. This client has no headerBar class;
+ *          ClearVision itself styles the bar as `.bar_<hash>` and the live hash is
+ *          3zSH5d, so every alpha since 1.10.7 was invisible. Re-anchored on that hash
+ *          plus a shape match, same 0.18. The maximise glyph was a solid white square
+ *          because the blanket fill painted a stroked icon: it is stroked now.
+ *          Settings sidebar section titles (Vencord Settings) are no longer blue, and
+ *          the hover cards - name popout and server info - get frost declared after the
+ *          dialog reset, with their children's fill cleared so the glass shows.
  * 1.10.17 — Header lightening restored, at two thirds of the old strength. The white
  *          wash plus backdrop blur is back at 0.18 (it was 0.24 when it read slightly
  *          too bright), with the wrapper and pseudo-elements cleared so nothing paints
@@ -464,6 +472,17 @@
   opacity: 1 !important;
 }
 
+/* The maximise/restore glyph is drawn as a stroked outline, unlike the filled close
+   and minimise paths. The blanket fill above therefore painted its interior and the
+   button rendered as a solid white square. Stroked icons get stroke and no fill. */
+#app-mount [class*="winButtonMinMax"] svg,
+#app-mount [class*="winButtonMinMax"] svg * {
+  color: #fff !important;
+  fill: none !important;
+  stroke: currentColor !important;
+  opacity: 1 !important;
+}
+
 #app-mount [class*="app_"] {
   background: rgba(0, 0, 0, 0.10) !important;
 }
@@ -500,11 +519,21 @@
   background: rgba(255, 255, 255, 0.16) !important;
 }
 
-/* Header: lightened by a white wash over its own backdrop blur - the recipe that
-   actually lifted it. Strength is the whole point: 0.24 read a touch too bright,
-   while 0.10-0.14 disappeared into the photo's dark top band, so this sits between
-   them. This is the one number to change if it needs to go further either way. */
-#app-mount [class*="headerBar"] {
+/* Header: lightened by a white wash over its own backdrop blur.
+
+   THE WASH NEVER LANDED, and it was the selector, not the alpha. This client has no
+   headerBar class at all - it went away with a client update, which is why 0.06, 0.14,
+   0.18 and 0.24 all looked identical and the strength never mattered. ClearVision's own
+   main.css is the tell: it styles the bar as `.bar_<hash>{background:transparent}` and
+   the hash in this build is 3zSH5d. Three anchors, so one rename costs at most a line:
+   the old class, ClearVision's current bar hash, and a shape match (a bar that holds
+   the channel header's children block and a search field). 0.18 is the strength -
+   0.24 read slightly too bright. This is the one number to change. */
+#app-mount :is(
+  [class*="headerBar"],
+  [class*="bar_3zSH5d"],
+  [class*="bar_"]:has(> [class*="children_"]):has([class*="searchBar"])
+) {
   background: rgba(255, 255, 255, 0.18) !important;
   background-image: none !important;
   box-shadow: none !important;
@@ -514,14 +543,26 @@
 }
 
 /* Nothing may paint between the wash and the bar. */
-#app-mount [class*="headerBar"] > * {
+#app-mount :is(
+  [class*="headerBar"],
+  [class*="bar_3zSH5d"],
+  [class*="bar_"]:has(> [class*="children_"]):has([class*="searchBar"])
+) > * {
   background: transparent !important;
   background-image: none !important;
   box-shadow: none !important;
 }
 
-#app-mount [class*="headerBar"]::before,
-#app-mount [class*="headerBar"]::after {
+#app-mount :is(
+  [class*="headerBar"],
+  [class*="bar_3zSH5d"],
+  [class*="bar_"]:has(> [class*="children_"]):has([class*="searchBar"])
+)::before,
+#app-mount :is(
+  [class*="headerBar"],
+  [class*="bar_3zSH5d"],
+  [class*="bar_"]:has(> [class*="children_"]):has([class*="searchBar"])
+)::after {
   background: none !important;
   box-shadow: none !important;
 }
@@ -639,6 +680,22 @@
   flex: 0 0 0 !important;
 }
 
+/* SETTINGS SIDEBAR SECTION TITLES. ClearVision's category treatment - brand-blue text
+   sitting between two gradient rules - also lands on the section titles in the settings
+   sidebar, where "Vencord Settings" is the visible one. They are not channel
+   categories, so the wrapperCommon anchor above cannot reach them, and Vencord injects
+   its own entries into the same list. Scope is the settings sidebar only, so nothing
+   here can touch the guild channel list. */
+#app-mount :is([class*="sidebars"], [class*="sidebarRegion"], [class*="sidebar__"]) :is(h1, h2, h3, [class*="category"], [class*="header_"], [class^="vc-"], [class*=" vc-"]) {
+  color: var(--channels-default) !important;
+}
+
+#app-mount :is([class*="sidebars"], [class*="sidebarRegion"], [class*="sidebar__"]) :is(h1, h2, h3, [class*="category"], [class*="header_"], [class^="vc-"])::before,
+#app-mount :is([class*="sidebars"], [class*="sidebarRegion"], [class*="sidebar__"]) :is(h1, h2, h3, [class*="category"], [class*="header_"], [class^="vc-"])::after {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent) !important;
+  opacity: 1 !important;
+}
+
 #app-mount [class*="sidebar__"] [class*="icon__"] {
   display: block !important;
   color: var(--channels-default) !important;
@@ -693,7 +750,7 @@
   font-weight: 400 !important;
 }
 
-#app-mount [class*="headerBar"] :is(h1, h2, h3) {
+#app-mount :is([class*="headerBar"], [class*="bar_3zSH5d"]) :is(h1, h2, h3) {
   text-transform: none !important;
   letter-spacing: normal !important;
 }
@@ -899,6 +956,45 @@
   background-image: none !important;
   -webkit-backdrop-filter: blur(3px) !important;
   backdrop-filter: blur(3px) !important;
+}
+
+/* --- HOVER CARDS: the name popout and the server info card --------------------
+   Both were sharp. Neither carries a popout class in this build, so no frost ::after
+   layer was ever created for them, and both live inside a [role="dialog"] portal,
+   which is why every rule declared above the reset was stripped. This sits after the
+   reset on purpose.
+
+   Two parts, because blur alone is invisible when the panel underneath is opaque:
+   the surface gets the frost and the panel veil, and the card's direct children have
+   their fill cleared so the glass actually shows through. Only background-COLOR is
+   cleared - the banner and splash are background-IMAGES and must keep theirs. */
+#app-mount :is(
+  [class*="userPopout" i],
+  [class*="user-profile-popout"],
+  [class*="guildPopout" i],
+  [class*="guildHover" i],
+  [id^="guild-popout"],
+  [class*="container_pog62O"]
+) {
+  background-color: var(--cv-panel) !important;
+  background-image: none !important;
+  border-width: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: blur(3px) !important;
+  backdrop-filter: blur(3px) !important;
+}
+
+#app-mount :is(
+  [class*="userPopout" i],
+  [class*="user-profile-popout"],
+  [class*="guildPopout" i],
+  [class*="guildHover" i],
+  [id^="guild-popout"],
+  [class*="container_pog62O"]
+) > * {
+  background-color: transparent !important;
+  box-shadow: none !important;
 }
 
 /* Command autocomplete popup: blur the POPUP SURFACE, not the tall options list.
