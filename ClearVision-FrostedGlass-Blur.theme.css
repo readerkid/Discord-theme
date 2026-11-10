@@ -1,10 +1,15 @@
 /**
  * @name ClearVision FrostedGlass Blur
  * @author ClearVision Team, customized for Kazratilar
- * @version 1.10.23
+ * @version 1.10.24
  * @description ClearVision V7 with frosted glass backgrounds and adjustable blur behind overlays.
  * @source https://github.com/ClearVision/ClearVision-v7
  *
+ * 1.10.24 — "DIRECT MESSAGES" came through brand-blue between two gradient rules: the
+ *          anchors that neutralise ClearVision's category look on it were the old
+ *          double-underscore class names (headerText__<hash>), and this client's hashes
+ *          use a single underscore. New rule is anchored on the DM list container with no
+ *          hash in the selector and forces the muted heading colour onto the children too.
  * 1.10.23 — The header wash is a dark veil now, rgba(0, 0, 0, 0.15) - the value the theme
  *          already uses on the chrome around the server name - because a white wash can
  *          only ever lighten, which is why 0.18 -> 0.10 -> 0.05 never matched. The label
@@ -726,6 +731,33 @@
 
 #app-mount :is([class*="sidebars"], [class*="sidebarRegion"], [class*="sidebar__"], [class*="vc-settings"], [class*="side_"]) :is([class*="category"], [class*="header_"], [class*="title_"], [class^="vc-"], [class*=" vc-"])::before,
 #app-mount :is([class*="sidebars"], [class*="sidebarRegion"], [class*="sidebar__"], [class*="vc-settings"], [class*="side_"]) :is([class*="category"], [class*="header_"], [class*="title_"], [class^="vc-"], [class*=" vc-"])::after {
+  background-image: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent) !important;
+  background-color: transparent !important;
+  opacity: 1 !important;
+}
+
+/* DM LIST TITLE. "DIRECT MESSAGES" is a heading over a list - the same shape as a member
+   group - but ClearVision paints it as a channel category: brand-blue text between two
+   gradient rules. The rules that were meant to catch that anchored on the old
+   double-underscore class names (`headerText__<hash>`,
+   `privateChannelsHeaderContainer__`); this client's hashes use a single underscore, so
+   nothing matched and the blue came straight through.
+
+   This rule contains no hash at all. It hangs off the DM list's own container, which is
+   already trusted elsewhere in this file as a frost surface, and then looks for a heading
+   inside it. The colour is forced on the element AND every child, because the blue sits
+   on an inner element with its own !important - styling only the wrapper leaves it blue.
+   The two rules are CV's flex-grown gradient pseudo-elements, recoloured to the same
+   white 0.18 fade the settings section titles use, so the heading reads as part of this
+   theme instead of ClearVision's. */
+#app-mount :is([class*="privateChannels_"], [class*="privateChannelsHeader"]) :is([class*="headerText"], [class*="header_"], [class*="title"], h2),
+#app-mount :is([class*="privateChannels_"], [class*="privateChannelsHeader"]) :is([class*="headerText"], [class*="header_"], [class*="title"], h2) * {
+  color: var(--channels-default) !important;
+  text-shadow: none !important;
+}
+
+#app-mount :is([class*="privateChannels_"], [class*="privateChannelsHeader"]) :is([class*="headerText"], [class*="header_"], [class*="title"], h2)::before,
+#app-mount :is([class*="privateChannels_"], [class*="privateChannelsHeader"]) :is([class*="headerText"], [class*="header_"], [class*="title"], h2)::after {
   background-image: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent) !important;
   background-color: transparent !important;
   opacity: 1 !important;
