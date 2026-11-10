@@ -1,10 +1,14 @@
 /**
  * @name ClearVision FrostedGlass Blur
  * @author ClearVision Team, customized for Kazratilar
- * @version 1.10.27
+ * @version 1.10.28
  * @description ClearVision V7 with frosted glass backgrounds and adjustable blur behind overlays.
  * @source https://github.com/ClearVision/ClearVision-v7
  *
+ * 1.10.28 — The section label was grey and sentence-cased but still centred, because
+ *          Discord's sectionLabel row centres its contents. Forced left from both sides -
+ *          justify-content/text-align on the row, an auto right margin on the child - and
+ *          any trailing control is pushed to the far end instead of sitting beside it.
  * 1.10.27 — "Vencord Settings" was still brand-blue between two gradient rules: adding
  *          sectionLabel to the settings-heading rule changed nothing, because that rule is
  *          scoped to sidebar ancestors and the settings dialog is not under any of them.
@@ -819,6 +823,24 @@
   text-shadow: none !important;
   text-transform: none !important;
   letter-spacing: normal !important;
+}
+
+/* The row itself centres what it contains, so the label floats in the middle with dead
+   space to its left. Vanilla hugs the edge. justify-content covers a flex row and
+   text-align covers the block case; the auto right margin on the child does the same job
+   again from the child's side, so whichever of those two the row actually uses, the text
+   lands left and any trailing control is pushed to the far end rather than sitting beside
+   it. */
+#app-mount [class*="sectionLabel"] {
+  justify-content: flex-start !important;
+  align-items: center !important;
+  text-align: left !important;
+}
+
+#app-mount [class*="sectionLabel"] > * {
+  margin-right: auto !important;
+  margin-left: 0 !important;
+  text-align: left !important;
 }
 
 /* The two rules are flex-grown gradient pseudo-elements; content: none alone leaves them
