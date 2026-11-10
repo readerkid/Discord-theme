@@ -1,10 +1,16 @@
 /**
  * @name ClearVision FrostedGlass Blur
  * @author ClearVision Team, customized for Kazratilar
- * @version 1.10.19
+ * @version 1.10.20
  * @description ClearVision V7 with frosted glass backgrounds and adjustable blur behind overlays.
  * @source https://github.com/ClearVision/ClearVision-v7
  *
+ * 1.10.20 — The 12px hover-card blur was also painting the sidebar: container_pog62O is
+ *          the sidebar's base container in this build (page_ > content_ > container_),
+ *          so a whole column went to 12px and the app read as "more than just 3px". The
+ *          sidebar is back on panel material at --cv-blur; hover cards sit at 6px with a
+ *          0.36 veil. The chat header is finally anchored on its real element,
+ *          section.title_z_gUBg with aria-label="Channel header", at the 0.18 wash.
  * 1.10.19 — Header wash removed again: ClearVision's `bar_<hash>` is the window
  *          TITLEBAR, not the chat header - washing it lightened the strip with
  *          "ClearVision 7.0.1" and the window buttons. Nothing is painted on the chat
@@ -526,14 +532,30 @@
   background: rgba(255, 255, 255, 0.16) !important;
 }
 
-/* CHAT HEADER: deliberately not painted.
+/* CHAT HEADER: lightened by a white wash, now on the element it names.
 
-   Two anchors have been tried and both were the wrong element. This build has no
-   headerBar class, and ClearVision's `bar_<hash>` styles the WINDOW TITLEBAR - verified,
-   washing it lightened the strip holding "ClearVision 7.0.1" and the minimise /
-   maximise / close buttons, not the row with the channel name and the search field.
-   Guessing a third name would tint some other chrome again, so nothing is painted until
-   that row's class is known. */
+   The class is known at last, from the live DOM: the row holding the channel name, the
+   topic and the search field is
+
+     <section class="title_z_gUBg theme-dark images-dark container_ybUK7Z ..."
+              aria-label="Channel header">   children: upperContainer_ybUK7Z,
+              titleWrapper_ybUK7Z, h1.title_ybUK7Z, topic_pVbL3l, toolbar_ybUK7Z
+
+   Two earlier anchors were wrong and both cost a release: this build has no headerBar
+   class, and ClearVision's `bar_<hash>` is the WINDOW TITLEBAR - washing it lit up
+   "ClearVision 7.0.1" and the minimise / maximise / close buttons instead.
+
+   Two anchors again, so one rename costs at most a line: the module class and the
+   aria-label Discord puts on the same row. No backdrop-filter here on purpose - the
+   wallpaper already carries its blur, and a second blur on this strip is exactly what
+   makes a surface read as "blurred more than 3px". 0.18 is the strength, and it is the
+   one number to change: 0.24 read slightly too bright. */
+#app-mount :is([class*="title_z_gUBg"], section[aria-label="Channel header"]) {
+  background: rgba(255, 255, 255, 0.18) !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
 
 #app-mount [class*="toolbar"] {
   background: transparent !important;
@@ -716,7 +738,7 @@
 }
 
 /* The channel subject / header subtitle is a sentence, not a label. */
-#app-mount :is([class*="headerBar"] [class*="topic"], [class*="headerBar"] [class*="subtitle"], [class*="headerBar"] [class*="title_"], [class*="headerBar"] [class*="headerText"], [class*="topic"]) {
+#app-mount :is([class*="title_z_gUBg"] [class*="topic"], [class*="title_z_gUBg"] [class*="subtitle"], [class*="title_z_gUBg"] [class*="title_"], [class*="title_z_gUBg"] [class*="headerText"], [class*="topic"]) {
   text-transform: none !important;
   letter-spacing: normal !important;
   color: var(--text-muted) !important;
@@ -724,7 +746,7 @@
   font-weight: 400 !important;
 }
 
-#app-mount [class*="headerBar"] :is(h1, h2, h3) {
+#app-mount :is([class*="title_z_gUBg"], section[aria-label="Channel header"]) :is(h1, h2, h3) {
   text-transform: none !important;
   letter-spacing: normal !important;
 }
@@ -937,11 +959,16 @@
    portal around each, so anything declared above the reset is stripped. This sits
    after it.
 
-   The blur is 12px, not the 3px panel value, on purpose. These cards are small, dense
-   and land over chat text; at 3px the glass is technically there and reads as plain
-   translucency, which is what "not blurred" looks like. 12px cannot be mistaken for
-   anything else. The veil is an explicit black, not --cv-panel, so the card darkens
-   instead of going grey.
+   The blur is 6px - twice the panel value. 3px read as plain translucency on a card
+   this small and dense, but 12px was too much, because the old selector list also
+   matched the SIDEBAR container and turned a whole column into milk. 6px is frosted on
+   a card and still the same material as the panels. The veil is an explicit black, not
+   --cv-panel, so the card darkens instead of going grey.
+
+   `[class*="container_pog62O"]` was in this list and is gone: the live DOM puts it on
+   the sidebar's base container (page_ > content_ > container_), not only on the guild
+   card. It keeps a panel-strength rule of its own below, where it was before this
+   round escalated it.
 
    Then the panels underneath: each card paints an opaque inner surface over the glass,
    so background-COLOR is cleared down the tree rather than on direct children only -
@@ -949,35 +976,39 @@
    banner and splash are images. */
 #app-mount :is(
   [class*="userPopout" i],
-  [class*="userProfile" i],
   [class*="user-profile-popout"],
   [class*="guildPopout" i],
   [class*="guildHover" i],
   [id^="guild-popout"],
-  [class*="container_pog62O"],
   [class*="popout" i]:has([class*="banner" i])
 ) {
-  background-color: rgba(0, 0, 0, 0.42) !important;
+  background-color: rgba(0, 0, 0, 0.36) !important;
   background-image: none !important;
   border-width: 0 !important;
   outline: 0 !important;
   box-shadow: none !important;
-  -webkit-backdrop-filter: blur(12px) !important;
-  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+  backdrop-filter: blur(6px) !important;
 }
 
 #app-mount :is(
   [class*="userPopout" i],
-  [class*="userProfile" i],
   [class*="user-profile-popout"],
   [class*="guildPopout" i],
   [class*="guildHover" i],
   [id^="guild-popout"],
-  [class*="container_pog62O"],
   [class*="popout" i]:has([class*="banner" i])
 ) :is([class*="inner" i], [class*="outer" i], [class*="wrapper" i], [class*="body" i], [class*="scroller" i], [class*="section" i], [class*="topSection" i], [class*="header" i]) {
   background-color: transparent !important;
   box-shadow: none !important;
+}
+
+/* Sidebar base container. Same hash family as the guild card, but this one is a whole
+   column, so it gets the panel material at --cv-blur and nothing stronger. */
+#app-mount [class*="container_pog62O"] {
+  background-color: var(--cv-panel) !important;
+  -webkit-backdrop-filter: blur(var(--cv-blur)) !important;
+  backdrop-filter: blur(var(--cv-blur)) !important;
 }
 
 /* Command autocomplete popup: blur the POPUP SURFACE, not the tall options list.
