@@ -1,10 +1,14 @@
 /**
  * @name ClearVision FrostedGlass Blur
  * @author ClearVision Team, customized for Kazratilar
- * @version 1.10.24
+ * @version 1.10.25
  * @description ClearVision V7 with frosted glass backgrounds and adjustable blur behind overlays.
  * @source https://github.com/ClearVision/ClearVision-v7
  *
+ * 1.10.25 — The "Vencord Settings" label stayed brand-blue: it is a
+ *          `sectionLabel_<hash>` heading, the one shape the settings-heading rule did not
+ *          name, and its inline color: var(--text-muted) loses to ClearVision's !important
+ *          blue. sectionLabel is now in that rule's anchor list.
  * 1.10.24 — "DIRECT MESSAGES" came through brand-blue between two gradient rules: the
  *          anchors that neutralise ClearVision's category look on it were the old
  *          double-underscore class names (headerText__<hash>), and this client's hashes
@@ -722,15 +726,21 @@
    vc- elements only, so the guild channel list is untouched.
 
    The colour is forced on the title AND on every child: the blue sits on an inner
-   element with its own !important, so styling only the wrapper left it blue. */
-#app-mount :is([class*="sidebars"], [class*="sidebarRegion"], [class*="sidebar__"], [class*="vc-settings"], [class*="side_"]) :is([class*="category"], [class*="header_"], [class*="title_"], [class^="vc-"], [class*=" vc-"]),
-#app-mount :is([class*="sidebars"], [class*="sidebarRegion"], [class*="sidebar__"], [class*="vc-settings"], [class*="side_"]) :is([class*="category"], [class*="header_"], [class*="title_"], [class^="vc-"], [class*=" vc-"]) * {
+   element with its own !important, so styling only the wrapper left it blue.
+
+   `sectionLabel` is Vencord's own class for its settings groups ("Vencord Settings"),
+   and it was the one heading shape this rule did not name. Vencord marks that h3
+   `color: var(--text-muted)` inline, but an inline declaration without !important
+   loses to ClearVision's !important blue, which is why the label kept the brand colour
+   while its siblings did not. Naming the class here is enough; no Vencord patch. */
+#app-mount :is([class*="sidebars"], [class*="sidebarRegion"], [class*="sidebar__"], [class*="vc-settings"], [class*="side_"]) :is([class*="category"], [class*="header_"], [class*="title_"], [class*="sectionLabel"], [class^="vc-"], [class*=" vc-"]),
+#app-mount :is([class*="sidebars"], [class*="sidebarRegion"], [class*="sidebar__"], [class*="vc-settings"], [class*="side_"]) :is([class*="category"], [class*="header_"], [class*="title_"], [class*="sectionLabel"], [class^="vc-"], [class*=" vc-"]) * {
   color: var(--channels-default) !important;
   text-shadow: none !important;
 }
 
-#app-mount :is([class*="sidebars"], [class*="sidebarRegion"], [class*="sidebar__"], [class*="vc-settings"], [class*="side_"]) :is([class*="category"], [class*="header_"], [class*="title_"], [class^="vc-"], [class*=" vc-"])::before,
-#app-mount :is([class*="sidebars"], [class*="sidebarRegion"], [class*="sidebar__"], [class*="vc-settings"], [class*="side_"]) :is([class*="category"], [class*="header_"], [class*="title_"], [class^="vc-"], [class*=" vc-"])::after {
+#app-mount :is([class*="sidebars"], [class*="sidebarRegion"], [class*="sidebar__"], [class*="vc-settings"], [class*="side_"]) :is([class*="category"], [class*="header_"], [class*="title_"], [class*="sectionLabel"], [class^="vc-"], [class*=" vc-"])::before,
+#app-mount :is([class*="sidebars"], [class*="sidebarRegion"], [class*="sidebar__"], [class*="vc-settings"], [class*="side_"]) :is([class*="category"], [class*="header_"], [class*="title_"], [class*="sectionLabel"], [class^="vc-"], [class*=" vc-"])::after {
   background-image: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent) !important;
   background-color: transparent !important;
   opacity: 1 !important;
