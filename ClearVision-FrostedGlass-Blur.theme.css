@@ -1,10 +1,15 @@
 /**
  * @name ClearVision FrostedGlass Blur
  * @author ClearVision Team, customized for Kazratilar
- * @version 1.10.25
+ * @version 1.10.26
  * @description ClearVision V7 with frosted glass backgrounds and adjustable blur behind overlays.
  * @source https://github.com/ClearVision/ClearVision-v7
  *
+ * 1.10.26 — The DM list heading now looks like Discord's own: sentence case, left
+ *          aligned, no gradient rules. Only its colour had been fixed before, so
+ *          ClearVision's category shape (uppercase, centred, ruled) was still there. The
+ *          rules come off with content/display none on the header wrapper's ::before and
+ *          ::after, which is also what pulls the text back to the left.
  * 1.10.25 — The "Vencord Settings" label stayed brand-blue: it is a
  *          `sectionLabel_<hash>` heading, the one shape the settings-heading rule did not
  *          name, and its inline color: var(--text-muted) loses to ClearVision's !important
@@ -746,31 +751,47 @@
   opacity: 1 !important;
 }
 
-/* DM LIST TITLE. "DIRECT MESSAGES" is a heading over a list - the same shape as a member
-   group - but ClearVision paints it as a channel category: brand-blue text between two
-   gradient rules. The rules that were meant to catch that anchored on the old
-   double-underscore class names (`headerText__<hash>`,
-   `privateChannelsHeaderContainer__`); this client's hashes use a single underscore, so
-   nothing matched and the blue came straight through.
+/* DM LIST TITLE. Vanilla here is a plain, left-aligned "Direct Messages" with nothing
+   around it. ClearVision treats the same heading as a channel category: uppercase,
+   centred, brand-blue, sitting between two gradient rules. The colour went first; this
+   rule removes the rest of that shape so the heading reads like Discord's own.
 
-   This rule contains no hash at all. It hangs off the DM list's own container, which is
-   already trusted elsewhere in this file as a frost surface, and then looks for a heading
-   inside it. The colour is forced on the element AND every child, because the blue sits
-   on an inner element with its own !important - styling only the wrapper leaves it blue.
-   The two rules are CV's flex-grown gradient pseudo-elements, recoloured to the same
-   white 0.18 fade the settings section titles use, so the heading reads as part of this
-   theme instead of ClearVision's. */
-#app-mount :is([class*="privateChannels_"], [class*="privateChannelsHeader"]) :is([class*="headerText"], [class*="header_"], [class*="title"], h2),
-#app-mount :is([class*="privateChannels_"], [class*="privateChannelsHeader"]) :is([class*="headerText"], [class*="header_"], [class*="title"], h2) * {
+   Two details decide whether this lands. The anchors carry no hash at all - they hang off
+   the DM list container, which is already trusted in this file as a frost surface - and
+   they include the header WRAPPER (`headerContainer`), because CV hangs the gradient
+   rules off a pseudo-element of the wrapper rather than the text. The wrapper is also
+   what centres the row, so removing the rules is what pulls the text back to the left:
+   no justify-content override, which leaves the + button where Discord puts it.
+   text-transform and letter-spacing are forced on the children too - both inherit, so
+   styling only the element leaves the inner span uppercase. */
+#app-mount :is([class*="privateChannels_"], [class*="privateChannelsHeader"]) :is([class*="headerText"], [class*="header_"], [class*="title"], [class*="headerContainer"], h2),
+#app-mount :is([class*="privateChannels_"], [class*="privateChannelsHeader"]) :is([class*="headerText"], [class*="header_"], [class*="title"], [class*="headerContainer"], h2) * {
   color: var(--channels-default) !important;
   text-shadow: none !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
 }
 
-#app-mount :is([class*="privateChannels_"], [class*="privateChannelsHeader"]) :is([class*="headerText"], [class*="header_"], [class*="title"], h2)::before,
-#app-mount :is([class*="privateChannels_"], [class*="privateChannelsHeader"]) :is([class*="headerText"], [class*="header_"], [class*="title"], h2)::after {
-  background-image: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent) !important;
-  background-color: transparent !important;
-  opacity: 1 !important;
+/* Sentence case at Discord's own size, not the category treatment's 14px/uppercase. */
+#app-mount :is([class*="privateChannels_"], [class*="privateChannelsHeader"]) :is([class*="headerText"], [class*="header_"], [class*="title"], [class*="headerContainer"], h2) {
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  line-height: 20px !important;
+  text-align: left !important;
+}
+
+/* CV's rules are flex-grown 2px gradient pseudo-elements, so `content: none` alone leaves
+   them in the layout; they are collapsed as well, exactly as the member groups are. */
+#app-mount :is([class*="privateChannels_"], [class*="privateChannelsHeader"]) :is([class*="headerText"], [class*="header_"], [class*="title"], [class*="headerContainer"], h2)::before,
+#app-mount :is([class*="privateChannels_"], [class*="privateChannelsHeader"]) :is([class*="headerText"], [class*="header_"], [class*="title"], [class*="headerContainer"], h2)::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  border: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  flex: 0 0 0 !important;
 }
 
 #app-mount [class*="sidebar__"] [class*="icon__"] {
