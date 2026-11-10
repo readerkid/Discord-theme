@@ -1,10 +1,16 @@
 /**
  * @name ClearVision FrostedGlass Blur
  * @author ClearVision Team, customized for Kazratilar
- * @version 1.10.20
+ * @version 1.10.21
  * @description ClearVision V7 with frosted glass backgrounds and adjustable blur behind overlays.
  * @source https://github.com/ClearVision/ClearVision-v7
  *
+ * 1.10.21 — The thread header is the same row as the channel header with a different
+ *          class set (container_ybUK7Z themed_ybUK7Z, aria-label="Thread header", h2, no
+ *          title_z_gUBg), so the wash never reached it and it sat darker than its
+ *          neighbour. Both rows now share one rule and one tone - --cv-header-wash in
+ *          :root, white 0.10, a step down from 0.18, which was lighter than the server
+ *          name in the top left.
  * 1.10.20 — The 12px hover-card blur was also painting the sidebar: container_pog62O is
  *          the sidebar's base container in this build (page_ > content_ > container_),
  *          so a whole column went to 12px and the app read as "more than just 3px". The
@@ -330,6 +336,14 @@
 :root {
   --cv-blur: 3px;
 
+  /* HEADER WASH. One tone for BOTH header rows - the channel header and the thread
+     header - so they cannot drift apart again. White at a low alpha lightens the strip
+     without hiding the wallpaper. 0.18 was still a shade lighter than the server name in
+     the top left, where the chrome sits on the wallpaper itself; 0.10 matches it. If the
+     match is still off, this is the only number to move, and a dark wash such as
+     rgba(0, 0, 0, 0.10) is the lever in the other direction. */
+  --cv-header-wash: rgba(255, 255, 255, 0.10);
+
   /* POPUP PANEL. One surface, one value - the colour of every popup (menus,
      submenus, popouts, dropdowns, the command list, the pickers). The alpha lives
      in the same band as the rest of the theme's blurred surfaces: the large
@@ -545,13 +559,26 @@
    class, and ClearVision's `bar_<hash>` is the WINDOW TITLEBAR - washing it lit up
    "ClearVision 7.0.1" and the minimise / maximise / close buttons instead.
 
-   Two anchors again, so one rename costs at most a line: the module class and the
-   aria-label Discord puts on the same row. No backdrop-filter here on purpose - the
-   wallpaper already carries its blur, and a second blur on this strip is exactly what
-   makes a surface read as "blurred more than 3px". 0.18 is the strength, and it is the
-   one number to change: 0.24 read slightly too bright. */
-#app-mount :is([class*="title_z_gUBg"], section[aria-label="Channel header"]) {
-  background: rgba(255, 255, 255, 0.18) !important;
+   The THREAD header is the same row with a different class set:
+   section.container_ybUK7Z themed_ybUK7Z, aria-label="Thread header", an h2 instead of an
+   h1 and no title_z_gUBg at all. It carried no wash, so it sat darker than the channel
+   header right beside it. Both rows are in this one rule now, matched three ways: the
+   channel header's own module class, the container_ybUK7Z that both rows carry, and an
+   aria-label that ends in "header" (Channel header / Thread header). One rename can cost
+   the first anchor and the rule still holds.
+
+   No backdrop-filter here on purpose - the wallpaper already carries its blur, and a
+   second blur on this strip is exactly what makes a surface read as "blurred more than
+   3px".
+
+   The tone is --cv-header-wash in :root - one value for both rows, so they stay equal
+   without anyone copying an alpha twice. */
+#app-mount :is(
+  [class*="title_z_gUBg"],
+  [class*="container_ybUK7Z"],
+  section[aria-label$="header"]
+) {
+  background: var(--cv-header-wash) !important;
   background-image: none !important;
   border: none !important;
   box-shadow: none !important;
@@ -746,7 +773,7 @@
   font-weight: 400 !important;
 }
 
-#app-mount :is([class*="title_z_gUBg"], section[aria-label="Channel header"]) :is(h1, h2, h3) {
+#app-mount :is([class*="title_z_gUBg"], [class*="container_ybUK7Z"], section[aria-label$="header"]) :is(h1, h2, h3) {
   text-transform: none !important;
   letter-spacing: normal !important;
 }
