@@ -1,10 +1,15 @@
 /**
  * @name ClearVision FrostedGlass Blur
  * @author ClearVision Team, customized for Kazratilar
- * @version 1.10.26
+ * @version 1.10.27
  * @description ClearVision V7 with frosted glass backgrounds and adjustable blur behind overlays.
  * @source https://github.com/ClearVision/ClearVision-v7
  *
+ * 1.10.27 — "Vencord Settings" was still brand-blue between two gradient rules: adding
+ *          sectionLabel to the settings-heading rule changed nothing, because that rule is
+ *          scoped to sidebar ancestors and the settings dialog is not under any of them.
+ *          sectionLabel now has its own rule with no ancestor anchor, and the label's
+ *          pseudo-element rules are collapsed instead of recoloured.
  * 1.10.26 — The DM list heading now looks like Discord's own: sentence case, left
  *          aligned, no gradient rules. Only its colour had been fixed before, so
  *          ClearVision's category shape (uppercase, centred, ruled) was still there. The
@@ -792,6 +797,53 @@
   height: 0 !important;
   margin: 0 !important;
   flex: 0 0 0 !important;
+}
+
+/* VENCORD SETTINGS LABEL. `sectionLabel_<hash>` is Discord's design-system section
+   label, which is what Vencord's settings groups are built from, and ClearVision dresses
+   it as a channel category: brand-blue text between two gradient rules. Vanilla is a
+   plain, left-aligned, sentence-case label with nothing around it.
+
+   The previous attempt added this class to the settings-heading rule above and it changed
+   nothing, which is the useful part: that rule is scoped to a set of sidebar-ish
+   ancestors, and the settings dialog does not sit under any of them, so it never matched.
+   This rule therefore has no ancestor anchor at all - just the class, which is Vencord's
+   alone and appears in settings only. No hash in the selector.
+
+   The colour is forced on the children too: the blue can land on the inner h3 rather than
+   the wrapper, and text-transform inherits, so styling only the wrapper leaves the label
+   uppercase in brand colour. */
+#app-mount [class*="sectionLabel"],
+#app-mount [class*="sectionLabel"] * {
+  color: var(--channels-default) !important;
+  text-shadow: none !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+}
+
+/* The two rules are flex-grown gradient pseudo-elements; content: none alone leaves them
+   in the layout, so they are collapsed the same way the member groups are. */
+#app-mount [class*="sectionLabel"]::before,
+#app-mount [class*="sectionLabel"]::after,
+#app-mount [class*="sectionLabel"] *::before,
+#app-mount [class*="sectionLabel"] *::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  background-image: none !important;
+  border: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  flex: 0 0 0 !important;
+  opacity: 0 !important;
+}
+
+/* If the rules turn out to be real elements rather than pseudo-elements, they are still
+   decoration: hide them by shape. */
+#app-mount [class*="sectionLabel"] :is(hr, [class*="divider"], [class*="rule"], [class*="line"]) {
+  display: none !important;
 }
 
 #app-mount [class*="sidebar__"] [class*="icon__"] {
