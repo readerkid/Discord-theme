@@ -1,10 +1,13 @@
 /**
  * @name ClearVision FrostedGlass Blur
  * @author ClearVision Team, customized for Kazratilar
- * @version 1.10.21
+ * @version 1.10.22
  * @description ClearVision V7 with frosted glass backgrounds and adjustable blur behind overlays.
  * @source https://github.com/ClearVision/ClearVision-v7
  *
+ * 1.10.22 — The header wash dropped again, 0.10 -> 0.05 white: at 0.10 both header rows
+ *          still read lighter than the chrome in the top left. One knob for both rows,
+ *          --cv-header-wash in :root, so they stay equal.
  * 1.10.21 — The thread header is the same row as the channel header with a different
  *          class set (container_ybUK7Z themed_ybUK7Z, aria-label="Thread header", h2, no
  *          title_z_gUBg), so the wash never reached it and it sat darker than its
@@ -338,11 +341,11 @@
 
   /* HEADER WASH. One tone for BOTH header rows - the channel header and the thread
      header - so they cannot drift apart again. White at a low alpha lightens the strip
-     without hiding the wallpaper. 0.18 was still a shade lighter than the server name in
-     the top left, where the chrome sits on the wallpaper itself; 0.10 matches it. If the
-     match is still off, this is the only number to move, and a dark wash such as
-     rgba(0, 0, 0, 0.10) is the lever in the other direction. */
-  --cv-header-wash: rgba(255, 255, 255, 0.10);
+     without hiding the wallpaper. 0.18 was lighter than the chrome in the top left, and
+     0.10 still read light, so this is 0.05 - half again. Below about 0.03 a white wash
+     stops being visible at all; past that the lever is a dark veil instead, e.g.
+     rgba(0, 0, 0, 0.10). This is the only number to move. */
+  --cv-header-wash: rgba(255, 255, 255, 0.05);
 
   /* POPUP PANEL. One surface, one value - the colour of every popup (menus,
      submenus, popouts, dropdowns, the command list, the pickers). The alpha lives
