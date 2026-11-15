@@ -1,10 +1,16 @@
 /**
  * @name ClearVision FrostedGlass Blur
  * @author ClearVision Team, customized for Kazratilar
- * @version 1.10.28
+ * @version 1.10.29
  * @description ClearVision V7 with frosted glass backgrounds and adjustable blur behind overlays.
  * @source https://github.com/ClearVision/ClearVision-v7
  *
+ * 1.10.29 — The sidebar's "Voice channels" header stayed brand-blue between two gradient
+ *          rules. It is the same category component as "Text channels" but with a static
+ *          wrapper - wrapperCommon_ > h3.name_ > div.overflow - and no mainContent node,
+ *          so the category rule (which required wrapperCommon > mainContent > name)
+ *          skipped it. The middle hop is gone from every category anchor, and the label's
+ *          children inherit the colour, because the voice row's text is one level deeper.
  * 1.10.28 — The section label was grey and sentence-cased but still centred, because
  *          Discord's sectionLabel row centres its contents. Forced left from both sides -
  *          justify-content/text-align on the row, an auto right margin on the child - and
@@ -690,8 +696,17 @@
    also matched username_, mentionName_, threadName_ and friends, so message
    usernames came out capitalised and channel mentions inside a topic turned into
    uppercase labels. Nothing outside a category row contains wrapperCommon.
-   Typography now matches a normal channel row: sentence case, 16px, weight 500. */
-#app-mount :is([class*="wrapperCommon"] [class*="mainContent"] [class*="name_"], [class*="wrapperCommon"] [class*="mainContent"] [class*="name__"]) {
+   Typography now matches a normal channel row: sentence case, 16px, weight 500.
+
+   The mainContent hop is NOT required, and requiring it was a bug: the sidebar's
+   "Voice channels" section is the same category component with a static wrapper -
+   `wrapperCommon_ > h3.name_ > div.overflow` - and no mainContent node at all, so the
+   rule skipped it and ClearVision's blue, uppercase, gradient-ruled treatment showed
+   through while its neighbour "Text channels" was already flattened. wrapperCommon is
+   still the anchor, and nothing outside a category row has it, so dropping the middle
+   hop costs no safety. The label text is one level deeper than a guild category's, so
+   the children are pinned to inherit the colour as well. */
+#app-mount :is([class*="wrapperCommon"] [class*="name_"], [class*="wrapperCommon"] [class*="name__"]) {
   display: flex !important;
   align-items: center !important;
   justify-content: flex-start !important;
@@ -702,6 +717,16 @@
   line-height: 18px !important;
   text-transform: none !important;
   letter-spacing: normal !important;
+  text-shadow: none !important;
+}
+
+/* CV's blue can sit on the wrapper or on the inner overflow div, and the voice
+   section's label text is that inner div. Inheriting keeps one colour for the row. */
+#app-mount [class*="wrapperCommon"] [class*="name_"] > *,
+#app-mount [class*="wrapperCommon"] [class*="name__"] > * {
+  color: inherit !important;
+  text-transform: inherit !important;
+  letter-spacing: inherit !important;
   text-shadow: none !important;
 }
 
@@ -720,8 +745,8 @@
   height: 16px !important;
 }
 
-#app-mount :is([class*="wrapperCommon"] [class*="mainContent"] [class*="name_"], [class*="wrapperCommon"] [class*="mainContent"] [class*="name__"])::before,
-#app-mount :is([class*="wrapperCommon"] [class*="mainContent"] [class*="name_"], [class*="wrapperCommon"] [class*="mainContent"] [class*="name__"])::after {
+#app-mount :is([class*="wrapperCommon"] [class*="name_"], [class*="wrapperCommon"] [class*="name__"])::before,
+#app-mount :is([class*="wrapperCommon"] [class*="name_"], [class*="wrapperCommon"] [class*="name__"])::after {
   content: none !important;
   display: none !important;
   background: none !important;
