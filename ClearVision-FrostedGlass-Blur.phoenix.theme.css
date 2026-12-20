@@ -1,0 +1,62 @@
+/**
+ * @name ClearVision FrostedGlass Blur (Phoenix)
+ * @author ClearVision Team, customized for Kazratilar
+ * @version 1.10.29-phoenix.2
+ * @description ClearVision FrostedGlass Blur for Discord Phoenix (Equicord-2). The colours of
+ *              the Vesktop theme's frosted glass, ported to Phoenix's CSS variables.
+ */
+
+/* PHOENIX NOTES.
+   Phoenix is a native GPUI client: there is no DOM and no web class names, so the web theme's
+   selectors ([class*="chatContent"], ...) match nothing here. This port sets Phoenix's own CSS
+   variables instead. Equicord folds them into Phoenix's palette: --background-primary/secondary/
+   tertiary are inputs to Phoenix's base palette mix, and every variable whose name is a Phoenix
+   token (--background-base-low, --background-surface-high, --text-default, --brand-500, ...) is
+   written straight into that token.
+
+   The Vesktop theme is a blurred wallpaper under 0.15-0.20 black veils. Phoenix on Linux cannot
+   draw images yet (Equicord logs "native raster image builders not found"), so neither the
+   wallpaper nor the blur can be shown. --background-image: off states that on purpose, so the
+   look does not depend on any other theme: this file is the colours that glass reads as over the
+   picture, as solid fills.
+
+   The base tokens are set by hand rather than left to the mix: with dark inputs the mix lands at
+   near-black, which is right for a wallpaper backdrop and too flat without one. The values below
+   are the violet-black the glass shows, one step lighter than the wallpaper's deepest areas.
+
+   There are no border variables on purpose. Setting --border-subtle to transparent does not
+   remove hairlines: Equicord reads that variable as the border hue and repaints every faint
+   border token with it. Left unset, borders keep the palette's own tones, which carry no rime. */
+
+:root {
+  /* No picture behind the glass on Linux; the fills below are solid to match. */
+  --background-image: off;
+
+  /* Base surfaces: the near-black violet the Vesktop glass reads as over its wallpaper.
+     lowest is the window floor, lower the large panels, low the chat and list surfaces. */
+  --background-tertiary: #1e1626;
+  --background-primary: #2a2033;
+  --background-secondary: #33283f;
+  --background-base-lowest: #120d17;
+  --background-base-lower: #1a1421;
+  --background-base-low: #201829;
+
+  /* Raised panels: popups, cards and menus, a step lighter than the base. */
+  --background-floating: #3a2e48;
+  --background-surface-high: #2b2136;
+  --background-surface-higher: #33273f;
+  --background-surface-highest: #3b2e49;
+
+  /* Text: white headings, light grey body, muted grey for secondary text. */
+  --header-primary: #ffffff;
+  --text-strong: #ffffff;
+  --text-normal: #dbdee1;
+  --text-default: #dbdee1;
+  --text-muted: #b5bac1;
+  --text-subtle: #b5bac1;
+  --channels-default: #b5bac1;
+  --interactive-muted: #6f7480;
+
+  /* Accent: the theme's --main-color. */
+  --brand-500: #8ea0ff;
+}
