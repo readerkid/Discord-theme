@@ -1,7 +1,7 @@
 /**
  * @name ClearVision FrostedGlass Blur (Sunbird)
  * @author ClearVision Team, customized for Kazratilar
- * @version 1.10.29-sunbird.2
+ * @version 1.10.29-sunbird.3
  * @description ClearVision FrostedGlass Blur for Sunbird: the Vesktop theme's pre-blurred wallpaper under translucent black glass.
  * @source https://github.com/ClearVision/ClearVision-v7
  * @mode dark
@@ -34,17 +34,30 @@
        twice (0.18 on screen). The bottom-left account panel gets the light white glass (0.16)
        the Vesktop theme gives it, and the rail and sidebar end above it so no list scrolls under
        a see-through panel. The message composer is a white 0.06 glass pill.
-     - The settings window has no backdrop blur and its panel is Discord's unnamed "{}" container
-       under `#layer-trap-user-settings`, so that panel carries the `--cv-modal` glass on every
-       settings tab.
+     - The settings window's panel is Discord's unnamed "{}" container under
+       `#layer-trap-user-settings`, so that panel carries the `--cv-modal` glass on every settings
+       tab, and the layer's `{}-scrim` box (the parent of that panel) gets a dark 0.32 scrim.
 
-   Overlays cannot blur what is behind them in Sunbird, so menus and the settings window use a
-   denser glass than the web theme's 0.20 popup: `--cv-panel` (0.78) is `--bg-elevated` (menus,
-   popups, Sunbird's own lifted cards) and `--cv-modal` (0.84) is `--modal-background` and the
-   settings panel. The `--cv-panel`, `--cv-modal` and `--cv-header-wash` knobs are the three
-   places to tune that; the web theme's `--cv-blur` and `--cv-popup-pad` have no Sunbird
-   counterpart here (the wallpaper is already blurred, and element rules cannot set popup
-   padding).
+   Sunbird cannot blur what is behind a menu, popup or modal: GPUI draws solid and gradient
+   quads only (no backdrop-filter), and no compositor blur is available for them here. So the
+   overlays stand in for the web theme's blur with denser glass tuned to the look of Vesktop's
+   blurred panels: `--cv-panel` (0.94, dark violet so the tint reads like the blurred wallpaper
+   showing through) is `--bg-elevated` (menus, popups, Sunbird's own lifted cards) and
+   `--cv-modal` (0.92, nearly black like Vesktop's settings window) is `--modal-background` and
+   the settings panel. The alphas keep sharp text behind from showing through, and the settings
+   scrim dims the app behind the window. The `--cv-panel`, `--cv-modal` and `--cv-header-wash`
+   knobs are the three places to tune that; the web theme's `--cv-blur` and `--cv-popup-pad` have
+   no Sunbird counterpart here (the wallpaper is already blurred, and element rules cannot set
+   popup padding).
+
+   Accent: Discord leaves many control tokens at its default blurple `#5865f2` and its unread
+   badges at red `#d22d39`; Sunbird's own alias expansion only tints the 17 `--accent-color`
+   tokens. As ClearVision maps its controls, badges and unread marks to `--main-color`, the block
+   under "Accent" sets those tokens to the theme accent `#8ea0ff` (with the `#6f86ff` and
+   `#5671ff` pressed steps): switches, checkboxes, sliders, progress bars, selected toggles,
+   text inputs, the send button, polls, reactions, message highlight and date ranges, primary
+   and notification badges and the notification feedback dots. True danger reds (critical badges,
+   error text, DND, mute, danger buttons) stay red.
 
    Cards sit at 0.18 / 0.14 and input fields at white 0.06. Hover and selection fills are white
    washes (0.04 / 0.06 / 0.10) rather than darker shades, so they lighten the glass instead of
@@ -56,9 +69,10 @@
 :root {
   /* KNOBS. The glass strengths live here. `--cv-header-wash` matches the Vesktop theme's knob;
      `--cv-panel` is the popup and menu glass, and `--cv-modal` is the settings and modal glass.
-     An overlay cannot blur what is behind it, so these veils are denser than the web theme's. */
-  --cv-panel: rgba(20, 18, 36, 0.78);
-  --cv-modal: rgba(16, 14, 30, 0.84);
+     Overlays cannot blur what is behind them in Sunbird, so these veils are denser than the web
+     theme's and carry the violet tint of the blurred wallpaper in their RGB. */
+  --cv-panel: rgba(22, 21, 48, 0.94);
+  --cv-modal: rgba(9, 8, 18, 0.92);
   --cv-header-wash: rgba(0, 0, 0, 0.15);
 
   /* The window itself: no fill and no outline; the shader and the regions below paint everything. */
@@ -95,11 +109,54 @@
   --ui-border-color: #00000000;
   --background-modifier-accent: #00000000;
 
-  /* Accent: the theme's main colour, --main-color. */
+  /* Accent: the theme's main colour, --main-color (#8ea0ff), with the same hover and pressed
+     steps as the primary buttons. These carry Sunbird's own alias expansion. */
   --accent-color: #8ea0ff;
   --brand-500: #8ea0ff;
   --brand-560: #aab6ff;
   --brand-600: #9dafff;
+  --control-brand-foreground: #8ea0ff;
+  --control-brand-foreground-new: #8ea0ff;
+
+  /* Controls, indicators, badges and unread marks that Discord keeps at its default blurple
+     `#5865f2` or red `#d22d39`: mapped to the accent like ClearVision's `--main-color` rules. */
+  --control-primary-background-default: #8ea0ff;
+  --control-primary-background-hover: #6f86ff;
+  --control-primary-background-active: #5671ff;
+  --switch-background-selected-default: #8ea0ff;
+  --switch-thumb-icon-active: #8ea0ff;
+  --checkbox-background-selected-default: #8ea0ff;
+  --slider-indicator-background: #8ea0ff;
+  --progressbar-indicator-background: #8ea0ff;
+  --activity-timebar-progress-background: #8ea0ff;
+  --redesign-input-control-selected: #8ea0ff;
+  --chat-input-send-button-active-background: #8ea0ff;
+  --input-border-active: #8ea0ff;
+  --border-focus: #8ea0ff;
+  --interactive-accent-background-selected: #8ea0ff;
+  --interactive-accent-background-hover: #8ea0ff;
+  --interactive-accent-background-active: #5671ff;
+  --togglebutton-background-selected: #8ea0ff29;
+  --togglebutton-background-selected-hover: #8ea0ff3d;
+  --togglebutton-background-selected-active: #8ea0ff4d;
+  --togglebutton-border-selected: #8ea0ff;
+  --button-outline-brand-background-hover: #8ea0ff;
+  --button-outline-brand-border-active: #6f86ff;
+  --message-highlight-background-default: #8ea0ff29;
+  --message-highlight-background-hover: #8ea0ff1f;
+  --reaction-background-reacted-default: #8ea0ff3d;
+  --reaction-border-reacted-default: #8ea0ff;
+  --reaction-text-reacted-default: #b9c8ff;
+  --polls-voted-fill: #8ea0ff33;
+  --datepicker-range-background-default: #8ea0ff66;
+  --datepicker-range-background-hover: #8ea0ff99;
+  --badge-primary-background: #8ea0ff;
+  --badge-primary-border: #8ea0ff;
+  --badge-primary-text: #ffffff;
+  --badge-notification-background: #8ea0ff;
+  --badge-notification-text: #ffffff;
+  --background-feedback-notification: #8ea0ff;
+  --icon-feedback-notification: #8ea0ff;
 
   /* Text: white headings, light grey body, muted grey for secondary text. */
   --header-primary: #ffffff;
@@ -157,10 +214,15 @@
   background: var(--cv-header-wash);
 }
 
-/* Settings opens in a modal with no backdrop blur. Its panel is Discord's unnamed "{}" container
-   under the settings layer, and every settings tab lives inside it. */
+/* Settings opens in a modal. Its panel is Discord's unnamed "{}" container under the settings
+   layer, and every settings tab lives inside it. The `{}-scrim` box behind the panel dims the app
+   and wallpaper under the window, standing in for the web theme's blurred modal backdrop. */
 #layer-trap-user-settings #\{\} {
   background: var(--cv-modal);
+}
+
+#layer-trap-user-settings #\{\}-scrim {
+  background: rgba(0, 0, 0, 0.32);
 }
 
 /* The message composer: a white 0.06 glass pill. */
