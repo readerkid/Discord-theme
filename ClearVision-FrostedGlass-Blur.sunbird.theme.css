@@ -1,7 +1,7 @@
 /**
  * @name ClearVision FrostedGlass Blur (Sunbird)
  * @author ClearVision Team, customized for Kazratilar
- * @version 1.10.29-sunbird.1
+ * @version 1.10.29-sunbird.2
  * @description ClearVision FrostedGlass Blur for Sunbird: the Vesktop theme's pre-blurred wallpaper under translucent black glass.
  * @source https://github.com/ClearVision/ClearVision-v7
  * @mode dark
@@ -16,30 +16,51 @@
    The picture is the same 1920x1080, pre-blurred copy of the Vesktop theme's wallpaper, inlined
    as a data URL and drawn cover-fit and centred, like the web theme's background-size: cover.
    It needs the official `shader-background` plugin switched on: Sunbird keeps themes that have a
-   shader off while no theme plugin is on. If the shader cannot compile, the window falls back to
-   the opaque dark violet of `--bg-tertiary`'s RGB rather than showing the desktop.
+   shader off while no theme plugin is on. On a cold start Sunbird can show its "Theme shader
+   isn't drawing" notice before the plugin has finished loading; close the notice, the shader
+   draws. If the shader cannot compile, the window falls back to the opaque dark violet of
+   `--bg-tertiary`'s RGB rather than showing the desktop.
 
    Discord's native surfaces lay their own tints over the colour tokens, so the web theme's veils
    fed in as base tokens stacked up to 0.6-0.85 darkness. As in Sunbird's own shader themes,
    `--bg-primary`, `--bg-secondary` and `--bg-tertiary` therefore carry 0% alpha, and their RGB is
    a dark violet that Sunbird's own chrome (notices, code blocks, settings surfaces) uses when it
-   paints a solid surface. The veils themselves are painted with element rules, measured over the
-   `#app-body` floor of 0.11 to land on the web theme's numbers:
-     - rail 0.22, sidebar 0.16, right-hand columns 0.16 (Friends' Active Now column and the DM
-       profile aside), title bar 0.22, channel header 0.15 on top of the floor, and the Active Now
-       empty-state card 0.18 (0.09 here because Sunbird draws that card background twice).
-   The bottom-left account panel gets the light white glass (0.16) the Vesktop theme gives it, and
-   the rail and sidebar end above it so no list scrolls under a see-through panel. The message
-   composer is a white 0.06 glass pill. Menus and modals use the translucent violet
-   `--bg-elevated` (0.22) and `--modal-background` (0.28); cards sit at 0.18 / 0.14 and input
-   fields at white 0.06. Hover and selection fills are white washes (0.04 / 0.06 / 0.10) rather
-   than darker shades, so they lighten the glass instead of dirtying it.
+   paints a solid surface. The veils themselves are painted with element rules, tuned by eye
+   against the Vesktop theme rather than copied from its numbers:
+     - `#app-body` (chat and settings floor) 0.11 black; rail 0.124 more (0.22 on screen), sidebar
+       and the right-hand columns 0.056 more (0.16 on screen); title bar 0.22; channel header
+       `--cv-header-wash` (0.15) on top of the floor.
+     - The Active Now empty-state card is 0.09 here because Sunbird draws that card background
+       twice (0.18 on screen). The bottom-left account panel gets the light white glass (0.16)
+       the Vesktop theme gives it, and the rail and sidebar end above it so no list scrolls under
+       a see-through panel. The message composer is a white 0.06 glass pill.
+     - The settings window has no backdrop blur and its panel is Discord's unnamed "{}" container
+       under `#layer-trap-user-settings`, so that panel carries the `--cv-modal` glass on every
+       settings tab.
 
-   There are no borders on purpose: `--ui-border-color` and `--background-modifier-accent` are
-   transparent and `--app-frame-border` is cleared, so Discord draws no hairlines or rim.
+   Overlays cannot blur what is behind them in Sunbird, so menus and the settings window use a
+   denser glass than the web theme's 0.20 popup: `--cv-panel` (0.78) is `--bg-elevated` (menus,
+   popups, Sunbird's own lifted cards) and `--cv-modal` (0.84) is `--modal-background` and the
+   settings panel. The `--cv-panel`, `--cv-modal` and `--cv-header-wash` knobs are the three
+   places to tune that; the web theme's `--cv-blur` and `--cv-popup-pad` have no Sunbird
+   counterpart here (the wallpaper is already blurred, and element rules cannot set popup
+   padding).
+
+   Cards sit at 0.18 / 0.14 and input fields at white 0.06. Hover and selection fills are white
+   washes (0.04 / 0.06 / 0.10) rather than darker shades, so they lighten the glass instead of
+   dirtying it. There are no borders on purpose: `--ui-border-color` and
+   `--background-modifier-accent` are transparent and `--app-frame-border` is cleared, so Discord
+   draws no hairlines or rim.
 */
 
 :root {
+  /* KNOBS. The glass strengths live here. `--cv-header-wash` matches the Vesktop theme's knob;
+     `--cv-panel` is the popup and menu glass, and `--cv-modal` is the settings and modal glass.
+     An overlay cannot blur what is behind it, so these veils are denser than the web theme's. */
+  --cv-panel: rgba(20, 18, 36, 0.78);
+  --cv-modal: rgba(16, 14, 30, 0.84);
+  --cv-header-wash: rgba(0, 0, 0, 0.15);
+
   /* The window itself: no fill and no outline; the shader and the regions below paint everything. */
   --app-frame-background: rgba(0, 0, 0, 0);
   --app-frame-border: #00000000;
@@ -50,9 +71,9 @@
   --bg-secondary: rgb(24 22 42 / 0%);
   --bg-primary: rgb(28 26 48 / 0%);
 
-  /* Menus, popups, modals: translucent violet glass. */
-  --bg-elevated: rgba(20, 18, 36, 0.22);
-  --modal-background: rgba(16, 14, 30, 0.28);
+  /* Menus, popups and modals: the two glass knobs above. */
+  --bg-elevated: var(--cv-panel);
+  --modal-background: var(--cv-modal);
 
   /* Cards and fields sit between the veils. */
   --card-background-default: rgba(0, 0, 0, 0.18);
@@ -133,7 +154,13 @@
 }
 
 #channel-header {
-  background: rgba(0, 0, 0, 0.15);
+  background: var(--cv-header-wash);
+}
+
+/* Settings opens in a modal with no backdrop blur. Its panel is Discord's unnamed "{}" container
+   under the settings layer, and every settings tab lives inside it. */
+#layer-trap-user-settings #\{\} {
+  background: var(--cv-modal);
 }
 
 /* The message composer: a white 0.06 glass pill. */
