@@ -1,7 +1,7 @@
 /**
  * @name ClearVision FrostedGlass Blur (Sunbird)
  * @author ClearVision Team, customized for Kazratilar
- * @version 1.10.29-sunbird.3
+ * @version 1.10.29-sunbird.4
  * @description ClearVision FrostedGlass Blur for Sunbird: the Vesktop theme's pre-blurred wallpaper under translucent black glass.
  * @source https://github.com/ClearVision/ClearVision-v7
  * @mode dark
@@ -36,28 +36,29 @@
        a see-through panel. The message composer is a white 0.06 glass pill.
      - The settings window's panel is Discord's unnamed "{}" container under
        `#layer-trap-user-settings`, so that panel carries the `--cv-modal` glass on every settings
-       tab, and the layer's `{}-scrim` box (the parent of that panel) gets a dark 0.32 scrim.
+       tab, and the layer's `{}-scrim` box (the parent of that panel) gets the `--cv-scrim` veil.
 
    Sunbird cannot blur what is behind a menu, popup or modal: GPUI draws solid and gradient
    quads only (no backdrop-filter), and no compositor blur is available for them here. So the
    overlays stand in for the web theme's blur with denser glass tuned to the look of Vesktop's
-   blurred panels: `--cv-panel` (0.94, dark violet so the tint reads like the blurred wallpaper
+   blurred panels: `--cv-panel` (0.96, dark violet so the tint reads like the blurred wallpaper
    showing through) is `--bg-elevated` (menus, popups, Sunbird's own lifted cards) and
-   `--cv-modal` (0.92, nearly black like Vesktop's settings window) is `--modal-background` and
-   the settings panel. The alphas keep sharp text behind from showing through, and the settings
-   scrim dims the app behind the window. The `--cv-panel`, `--cv-modal` and `--cv-header-wash`
-   knobs are the three places to tune that; the web theme's `--cv-blur` and `--cv-popup-pad` have
-   no Sunbird counterpart here (the wallpaper is already blurred, and element rules cannot set
-   popup padding).
+   `--cv-modal` (0.94, nearly black like Vesktop's settings window) is `--modal-background` and
+   the settings panel. The high alphas turn sharp text behind the glass into a faint ghost, and
+   the settings scrim dims the app behind the window. The `--cv-panel`, `--cv-modal`, `--cv-scrim`
+   and `--cv-header-wash` knobs are the places to tune that; the web theme's `--cv-blur` and
+   `--cv-popup-pad` have no Sunbird counterpart here (the wallpaper is already blurred, and
+   element rules cannot set popup padding).
 
    Accent: Discord leaves many control tokens at its default blurple `#5865f2` and its unread
-   badges at red `#d22d39`; Sunbird's own alias expansion only tints the 17 `--accent-color`
-   tokens. As ClearVision maps its controls, badges and unread marks to `--main-color`, the block
-   under "Accent" sets those tokens to the theme accent `#8ea0ff` (with the `#6f86ff` and
-   `#5671ff` pressed steps): switches, checkboxes, sliders, progress bars, selected toggles,
-   text inputs, the send button, polls, reactions, message highlight and date ranges, primary
-   and notification badges and the notification feedback dots. True danger reds (critical badges,
-   error text, DND, mute, danger buttons) stay red.
+   badges at red `#d22d39`; Sunbird's own alias expansion only tints the tokens driven by
+   `--accent-color`. As ClearVision maps its controls, badges and unread marks to `--main-color`,
+   the block under "Accent" sets those tokens to the theme accent `#8ea0ff`, with the `#6f86ff`
+   hover and `#5671ff` pressed steps: switches, checkboxes, radios, sliders, progress bars,
+   selected toggles, text inputs, the send button, polls, reactions, message highlight and date
+   ranges, primary and notification badges and the notification feedback dots. Code block washes
+   use the neutral card tint, and true danger reds (critical badges, error text, DND, mute,
+   danger buttons) stay red.
 
    Cards sit at 0.18 / 0.14 and input fields at white 0.06. Hover and selection fills are white
    washes (0.04 / 0.06 / 0.10) rather than darker shades, so they lighten the glass instead of
@@ -68,11 +69,13 @@
 
 :root {
   /* KNOBS. The glass strengths live here. `--cv-header-wash` matches the Vesktop theme's knob;
-     `--cv-panel` is the popup and menu glass, and `--cv-modal` is the settings and modal glass.
-     Overlays cannot blur what is behind them in Sunbird, so these veils are denser than the web
-     theme's and carry the violet tint of the blurred wallpaper in their RGB. */
-  --cv-panel: rgba(22, 21, 48, 0.94);
-  --cv-modal: rgba(9, 8, 18, 0.92);
+     `--cv-panel` is the popup and menu glass, `--cv-modal` is the settings and modal glass, and
+     `--cv-scrim` dims the app behind the settings window. Overlays cannot blur what is behind
+     them in Sunbird, so these veils are denser than the web theme's and carry the violet tint of
+     the blurred wallpaper in their RGB. */
+  --cv-panel: rgba(26, 24, 54, 0.96);
+  --cv-modal: rgba(9, 8, 18, 0.94);
+  --cv-scrim: rgba(0, 0, 0, 0.36);
   --cv-header-wash: rgba(0, 0, 0, 0.15);
 
   /* The window itself: no fill and no outline; the shader and the regions below paint everything. */
@@ -93,6 +96,7 @@
   --card-background-default: rgba(0, 0, 0, 0.18);
   --card-primary-bg: rgba(0, 0, 0, 0.18);
   --card-secondary-bg: rgba(0, 0, 0, 0.14);
+  --background-code: rgba(0, 0, 0, 0.18);
   --input-background-default: rgba(255, 255, 255, 0.06);
   --channeltextarea-background: rgba(255, 255, 255, 0.06);
   --chat-input-container-background: rgba(255, 255, 255, 0.06);
@@ -120,12 +124,14 @@
 
   /* Controls, indicators, badges and unread marks that Discord keeps at its default blurple
      `#5865f2` or red `#d22d39`: mapped to the accent like ClearVision's `--main-color` rules. */
-  --control-primary-background-default: #8ea0ff;
-  --control-primary-background-hover: #6f86ff;
-  --control-primary-background-active: #5671ff;
   --switch-background-selected-default: #8ea0ff;
+  --switch-background-selected-hover: #6f86ff;
   --switch-thumb-icon-active: #8ea0ff;
   --checkbox-background-selected-default: #8ea0ff;
+  --checkbox-background-selected-hover: #6f86ff;
+  --radio-background-selected-default: #8ea0ff;
+  --radio-background-selected-hover: #6f86ff;
+  --radio-background-active: #5671ff;
   --slider-indicator-background: #8ea0ff;
   --progressbar-indicator-background: #8ea0ff;
   --activity-timebar-progress-background: #8ea0ff;
@@ -140,21 +146,20 @@
   --togglebutton-background-selected-hover: #8ea0ff3d;
   --togglebutton-background-selected-active: #8ea0ff4d;
   --togglebutton-border-selected: #8ea0ff;
+  --togglebutton-border-active: #8ea0ffd6;
   --button-outline-brand-background-hover: #8ea0ff;
   --button-outline-brand-border-active: #6f86ff;
   --message-highlight-background-default: #8ea0ff29;
   --message-highlight-background-hover: #8ea0ff1f;
   --reaction-background-reacted-default: #8ea0ff3d;
+  --reaction-background-reacted-hover: #8ea0ff3d;
   --reaction-border-reacted-default: #8ea0ff;
-  --reaction-text-reacted-default: #b9c8ff;
   --polls-voted-fill: #8ea0ff33;
   --datepicker-range-background-default: #8ea0ff66;
   --datepicker-range-background-hover: #8ea0ff99;
   --badge-primary-background: #8ea0ff;
   --badge-primary-border: #8ea0ff;
-  --badge-primary-text: #ffffff;
   --badge-notification-background: #8ea0ff;
-  --badge-notification-text: #ffffff;
   --background-feedback-notification: #8ea0ff;
   --icon-feedback-notification: #8ea0ff;
 
@@ -222,7 +227,7 @@
 }
 
 #layer-trap-user-settings #\{\}-scrim {
-  background: rgba(0, 0, 0, 0.32);
+  background: var(--cv-scrim);
 }
 
 /* The message composer: a white 0.06 glass pill. */
