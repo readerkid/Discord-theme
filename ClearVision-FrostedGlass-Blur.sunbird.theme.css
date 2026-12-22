@@ -1,7 +1,7 @@
 /**
  * @name ClearVision FrostedGlass Blur (Sunbird)
  * @author ClearVision Team, customized for Kazratilar
- * @version 1.10.29-sunbird.6
+ * @version 1.10.29-sunbird.7
  * @description ClearVision FrostedGlass Blur for Sunbird: the Vesktop theme's pre-blurred wallpaper under translucent black glass.
  * @source https://github.com/ClearVision/ClearVision-v7
  * @mode dark
@@ -43,7 +43,8 @@
        `--cv-user-panel-veil` 0.691 on top of the floor (0.725 on screen), the near-black glass
        Vesktop shows where ClearVision's sidebar and panel shadings stack; the rail and sidebar
        end above it so no list scrolls under it. The message composer is a `--cv-composer-veil`
-       white 0.06 glass pill.
+       white 0.06 glass strip across the whole bar (`#composer-area`), so the field, the attach
+       button and the action icons share one tone.
      - The settings window's panel is Discord's unnamed "{}" container under
        `#layer-trap-user-settings`, so that panel carries the `--cv-modal` glass on every settings
        tab, and the layer's `{}-scrim` box (the parent of that panel) gets the `--cv-scrim` veil.
@@ -285,8 +286,9 @@
   background: var(--cv-scrim);
 }
 
-/* The message composer: a white 0.06 glass pill. */
-#composer-field {
+/* The message composer: one white 0.06 glass strip across the whole bar, from the attach button
+   to the action icons, so the field and its buttons share the same tone. */
+#composer-area {
   background: var(--cv-composer-veil);
 }
 
