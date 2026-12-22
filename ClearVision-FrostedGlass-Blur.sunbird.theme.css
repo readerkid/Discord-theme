@@ -1,7 +1,7 @@
 /**
  * @name ClearVision FrostedGlass Blur (Sunbird)
  * @author ClearVision Team, customized for Kazratilar
- * @version 1.10.29-sunbird.4
+ * @version 1.10.29-sunbird.5
  * @description ClearVision FrostedGlass Blur for Sunbird: the Vesktop theme's pre-blurred wallpaper under translucent black glass.
  * @source https://github.com/ClearVision/ClearVision-v7
  * @mode dark
@@ -25,15 +25,22 @@
    fed in as base tokens stacked up to 0.6-0.85 darkness. As in Sunbird's own shader themes,
    `--bg-primary`, `--bg-secondary` and `--bg-tertiary` therefore carry 0% alpha, and their RGB is
    a dark violet that Sunbird's own chrome (notices, code blocks, settings surfaces) uses when it
-   paints a solid surface. The veils themselves are painted with element rules, tuned by eye
-   against the Vesktop theme rather than copied from its numbers:
-     - `#app-body` (chat and settings floor) 0.11 black; rail 0.124 more (0.22 on screen), sidebar
-       and the right-hand columns 0.056 more (0.16 on screen); title bar 0.22; channel header
-       `--cv-header-wash` (0.15) on top of the floor.
-     - The Active Now empty-state card is 0.09 here because Sunbird draws that card background
-       twice (0.18 on screen). The bottom-left account panel gets the light white glass (0.16)
-       the Vesktop theme gives it, and the rail and sidebar end above it so no list scrolls under
-       a see-through panel. The message composer is a white 0.06 glass pill.
+   paints a solid surface. The veils themselves are painted with element rules, tuned to the
+   effective darkness ClearVision's stacked shadings give each surface in Vesktop (measured from
+   screenshots over the same pre-blurred wallpaper):
+     - `#app-body` is the 0.11 black floor. Each surface adds its own veil on top of it: main
+       panes (`#chat-pane`, `#thread-pane`, `#forum-page`) `--cv-main-veil` 0.566 (0.614 on
+       screen); `#sidebar-nav` `--cv-sidebar-veil` 0.382 (0.45); `#rail-nav` `--cv-rail-veil`
+       0.285 (0.364); `#channel-header` `--cv-header-wash` 0.38 (0.448); right-hand columns
+       (`#friends-main`, `#dm-profile-aside`, `#side-panel-dm-profile`) `--cv-right-veil` 0.424
+       (0.487). `#title-bar` is outside the body floor and carries 0.35 black.
+     - The Friends list sits on the Friends main column, so `#friends-tab-panel` adds
+       `--cv-friends-veil` 0.25 (0.615 on screen) while Active Now keeps the 0.487 right-column
+       tone. The Active Now empty-state card adds 0.122 per layer, drawn twice (0.604 on screen)
+       over that column. The bottom-left account panel gets `--cv-user-panel-veil` 0.691 on top
+       of the floor (0.725 on screen), the near-black glass Vesktop shows where ClearVision's
+       sidebar and panel shadings stack; the rail and sidebar end above it so no list scrolls
+       under it. The message composer is a white 0.06 glass pill.
      - The settings window's panel is Discord's unnamed "{}" container under
        `#layer-trap-user-settings`, so that panel carries the `--cv-modal` glass on every settings
        tab, and the layer's `{}-scrim` box (the parent of that panel) gets the `--cv-scrim` veil.
@@ -68,15 +75,22 @@
 */
 
 :root {
-  /* KNOBS. The glass strengths live here. `--cv-header-wash` matches the Vesktop theme's knob;
-     `--cv-panel` is the popup and menu glass, `--cv-modal` is the settings and modal glass, and
-     `--cv-scrim` dims the app behind the settings window. Overlays cannot blur what is behind
-     them in Sunbird, so these veils are denser than the web theme's and carry the violet tint of
-     the blurred wallpaper in their RGB. */
+  /* KNOBS. The glass strengths live here. The per-surface veils add darkness on top of the 0.11
+     `#app-body` floor to match the effective darkness of Vesktop's stacked shadings; `#title-bar`
+     (0.35) is outside the floor. `--cv-panel` is the popup and menu glass, `--cv-modal` is the
+     settings and modal glass, and `--cv-scrim` dims the app behind the settings window. Overlays
+     cannot blur what is behind them in Sunbird, so these veils are denser than the web theme's
+     and carry the violet tint of the blurred wallpaper in their RGB. */
+  --cv-main-veil: rgba(0, 0, 0, 0.566);
+  --cv-sidebar-veil: rgba(0, 0, 0, 0.382);
+  --cv-rail-veil: rgba(0, 0, 0, 0.285);
+  --cv-right-veil: rgba(0, 0, 0, 0.424);
+  --cv-friends-veil: rgba(0, 0, 0, 0.25);
+  --cv-user-panel-veil: rgba(0, 0, 0, 0.691);
+  --cv-header-wash: rgba(0, 0, 0, 0.38);
   --cv-panel: rgba(26, 24, 54, 0.96);
   --cv-modal: rgba(9, 8, 18, 0.94);
   --cv-scrim: rgba(0, 0, 0, 0.36);
-  --cv-header-wash: rgba(0, 0, 0, 0.15);
 
   /* The window itself: no fill and no outline; the shader and the regions below paint everything. */
   --app-frame-background: rgba(0, 0, 0, 0);
@@ -177,42 +191,69 @@
   background: rgba(0, 0, 0, 0.11);
 }
 
-/* The user panel is see-through, so the lists end above it instead of going under it. The extra
-   veils sit on the 0.11 floor, so 0.124 shows as 0.22 and 0.056 as 0.16. */
+/* Sidebar and rail: each adds its own veil on the 0.11 floor (0.45 and 0.364 on screen). The
+   lists end above the account panel instead of going under it. */
 #rail-nav {
   padding-bottom: 28px;
   overflow: hidden;
-  background: rgba(0, 0, 0, 0.124);
+  background: var(--cv-rail-veil);
 }
 
 #sidebar-nav {
   padding-bottom: 16px;
   overflow: hidden;
-  background: rgba(0, 0, 0, 0.056);
+  background: var(--cv-sidebar-veil);
 }
 
-/* The bottom-left account panel: the light white glass of the Vesktop theme. */
+/* The bottom-left account panel: near-black glass like Vesktop, where the sidebar and panel
+   shadings stack (0.725 on screen with the floor). */
 #user-panels {
-  background: rgba(255, 255, 255, 0.16);
+  background: var(--cv-user-panel-veil);
 }
 
-/* Right-hand columns: Friends' Active Now column, and the DM profile aside. */
-#friends-active-now {
-  background: rgba(0, 0, 0, 0.056);
+/* Main panes: 0.614 on screen with the floor. `#thread-pane` is the forum post preview that
+   wraps `#chat-pane`, so the inner pane clears the veil to avoid darkening twice. The
+   `#thread-resize` handle fills the gap between the post list and the preview; without the veil
+   that gutter shows the floor over the bright wallpaper as a blue stripe. */
+#chat-pane,
+#thread-pane,
+#forum-page,
+#thread-resize {
+  background: var(--cv-main-veil);
 }
 
-#dm-profile-aside {
-  background: rgba(0, 0, 0, 0.056);
+#thread-pane #chat-pane {
+  background: rgba(0, 0, 0, 0);
 }
 
-/* The Active Now empty-state card: 0.18 on screen, drawn on two layers by Sunbird. */
+/* Friends: the main column takes the right-column tone (0.487 on screen) for Active Now, and the
+   list panel on top of it adds the friends veil (0.615). */
+#friends-main {
+  background: var(--cv-right-veil);
+}
+
+#friends-tab-panel {
+  background: var(--cv-friends-veil);
+}
+
+/* The Active Now empty-state card: 0.122 drawn twice, 0.604 over the column. */
 #friends-active-now-list > div {
-  background: rgba(0, 0, 0, 0.09);
+  background: rgba(0, 0, 0, 0.122);
 }
 
-/* Window chrome: the title bar and the channel/DM header wash. */
+/* Right-hand columns: the DM profile asides. */
+#dm-profile-aside {
+  background: var(--cv-right-veil);
+}
+
+#side-panel-dm-profile {
+  background: var(--cv-right-veil);
+}
+
+/* Window chrome: the title bar (0.35, outside the floor) and the channel/DM header wash on top of
+   the floor (0.448 on screen). */
 #title-bar {
-  background: rgba(0, 0, 0, 0.22);
+  background: rgba(0, 0, 0, 0.35);
 }
 
 #channel-header {
